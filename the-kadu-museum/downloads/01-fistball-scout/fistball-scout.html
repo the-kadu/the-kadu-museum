@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fistball Scout</title>
+<meta name="description" content="Offline fistball scouting app">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working scout's tool, calm and precise, no decoration that slows a click.
+   IDEA: a coach's clipboard with a grass tactics board on it.
+   PICTURE: the court itself, large, green with white lines; every mark lands on it.
+   COLOUR and TYPE: grass green and chalk white, ink panels, one signal orange for "your next click"; Barlow Condensed for scoreboard, Inter for UI.
+   LAYOUT: top bar; logger = court left, step panel right, rally log below; reports = filters left, maps and numbers right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f2,#0e1310);--panel:light-dark(#ffffff,#161d19);--ink:light-dark(#14201a,#e7ece8);--mute:light-dark(#5b6b61,#93a39a);
+--line:light-dark(#dfe4df,#2a352f);--grass:#2f7d3a;--grass2:#3a8f45;--run:light-dark(#9cc49f,#24502c);--chalk:#f8fbf6;
+--sig:#ff6b2c;--sigink:#fff;--A:#2f5be0;--B:#c2410c;--soft:light-dark(#eef1ec,#1d2621)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:30px}h3{font-size:20px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(2vw,14px);background:#14201a;color:#e9efe9}
+.brand{font-family:"Barlow Condensed";font-size:24px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--chalk);box-shadow:inset -4px -3px 0 #c9d3c6;display:inline-block}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav button{background:none;border:0;color:#b9c7bc;padding:8px 12px;border-radius:8px;min-height:40px}
+.nav button[aria-current=true]{background:#2a3a30;color:#fff}
+.sp{flex:1}
+.lang{display:flex;border:1px solid #3a4a40;border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:#b9c7bc;padding:6px 10px;min-height:36px}
+.lang button[aria-pressed=true]{background:var(--chalk);color:#14201a}
+.status{font-size:13px;color:#b9c7bc;display:flex;align-items:center;gap:6px}
+.status b{width:8px;height:8px;border-radius:50%;background:#7bd389;display:inline-block}
+.status.warn b{background:#f2c14e}.status.err b{background:#e5484d}
+main{padding:18px max(2vw,14px) 40px;max-width:1500px;margin:0 auto}
+.banner{background:light-dark(#fff4d6,#3a3112);border:1px solid light-dark(#f0d48a,#6b5a20);padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:10px;min-height:40px}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sig{background:var(--sig);color:var(--sigink);border-color:var(--sig)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.btn.ghost{background:none}
+.btn.danger{color:#c62f36;border-color:light-dark(#f3c2c4,#5a2326)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.muted{color:var(--mute)}.small{font-size:13px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,16,12,.55);display:grid;place-items:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.dlg{background:var(--panel);border-radius:16px;max-width:860px;width:100%;max-height:92vh;overflow:auto;padding:20px;display:grid;gap:14px}
+#dlg select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:36px;background:var(--panel);max-width:100%}
+.dlg header{display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14201a;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+/* logger */
+.board{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;background:#14201a;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.tm{display:flex;align-items:center;gap:10px;font-family:"Barlow Condensed";font-size:24px;font-weight:700}
+.tm.B{justify-content:flex-end;text-align:right}
+.tm .sw{width:12px;height:30px;border-radius:3px;flex:none}
+.tm .srv{font-size:12px;font-family:Inter;font-weight:600;background:var(--sig);border-radius:20px;padding:2px 8px}
+.pts{font-family:"Barlow Condensed";font-size:46px;font-weight:700;display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.pts small{font-size:14px;font-family:Inter;color:#b9c7bc;font-weight:500}
+.adj{display:flex;flex-direction:column;gap:2px}
+.adj button{background:#2a3a30;border:0;color:#fff;border-radius:6px;width:26px;height:20px;line-height:1;font-size:13px}
+.sets{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:#b9c7bc;justify-content:center}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ctl select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;min-height:36px}
+.court{position:relative;background:var(--run);border-radius:14px;overflow:hidden;user-select:none}
+.court svg{display:block;width:100%;height:auto}
+.court.live{cursor:crosshair;box-shadow:0 0 0 3px var(--sig)}
+.prompt{background:var(--sig);color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;font-size:16px}
+.prompt small{display:block;font-weight:400;opacity:.9;font-size:13px}
+.panel{display:grid;gap:12px}
+.grp{display:grid;gap:6px}
+.grp>span{font-size:12px;color:var(--mute);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 10px;min-height:40px;display:flex;align-items:center;gap:6px;text-align:left}
+.opt kbd{font:600 11px Inter;background:var(--soft);border-radius:4px;padding:1px 5px;color:var(--mute)}
+.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opt[aria-pressed=true] kbd{background:rgba(255,255,255,.2);color:inherit}
+.opt .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.oc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:5px 10px;font-size:13px;min-height:34px}
+.chip[aria-pressed=true]{color:#fff;border-color:transparent}
+.chip.A[aria-pressed=true]{background:var(--A)}.chip.B[aria-pressed=true]{background:var(--B)}
+.chain{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+.chain span{background:var(--soft);border-radius:6px;padding:2px 6px}
+.log{margin-top:14px}
+.log td{font-size:13px}
+.clock{display:flex;align-items:center;gap:6px}
+.clock input{width:86px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px;min-height:36px}
+/* reports */
+.rep{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.filters{display:grid;gap:10px;position:sticky;top:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-family:"Barlow Condensed";font-size:30px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--mute)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.pgrid>.court,.pgrid .court{max-width:680px}
+.ans p{margin:0 0 6px}.ans ul,.ans ol{margin:0 0 6px;padding-left:20px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+@media(max-width:1000px){.board,.rep{grid-template-columns:minmax(0,1fr)}.filters{position:static}}
+@media(max-width:600px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.pts{font-size:34px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i><span>Fistball Scout</span></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sp"></div>
+  <div class="status" id="status"><b></b><span></span></div>
+  <div class="lang" id="lang"><button data-act="lang" data-v="en">EN</button><button data-act="lang" data-v="pt">PT</button></div>
+</header>
+<main id="app"><div class="empty">Loading…</div></main>
+<div class="modal" id="modal" hidden><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+/* ---------- i18n ---------- */
+const TX={en:{
+matches:"Matches",log:"Log",reports:"Reports",library:"Players & teams",newMatch:"New match",edit:"Edit",del:"Delete",open:"Open",save:"Save",cancel:"Cancel",close:"Close",
+saving:"Saving…",savedSt:"Saved on this computer",offline:"Not saved: storage unavailable",readonly:"View only: you can read data but not change it",
+noStore:"This browser is blocking storage, so nothing will be saved. Try Chrome, Edge or Firefox, and don't use a private window.",
+localNote:"Your data is saved in this browser on this computer. Use Export data → Everything regularly as a backup and to share with your team.",
+date:"Date",comp:"Competition",round:"Round",teamA:"Team A",teamB:"Team B",env:"Environment",outdoor:"Outdoor",indoor:"Indoor",surface:"Surface",grass:"Natural grass",turf:"Artificial turf",floor:"Indoor floor",
+cond:"Conditions",condHint:"e.g. sun, wind, wet, night",bestOf:"Best of",video:"Video link",notes:"Notes",lineup:"Lineup",bench:"Bench",
+S1:"Left striker",S2:"Right striker",C:"Center / setter",D1:"Left defender",D2:"Right defender",
+players:"Players",teams:"Teams",name:"Name",num:"No.",hand:"Hand",right:"Right",left:"Left",role:"Role",team:"Team",striker:"Striker",center:"Center",defender:"Defender",allround:"All-round",
+cat:"Category",men:"Men",women:"Women",mixed:"Mixed",kind:"Type",club:"Club",national:"National team",country:"Country",
+addPlayer:"Add player",addTeam:"Add team",newPlayer:"+ New player",none:"—",
+noMatches:"No matches yet. Create one to start scouting.",noPlayers:"No players yet.",noTeams:"No teams yet.",needTeams:"Add both teams first (Players & teams), or create them here.",
+set:"Set",serving:"Serving",swap:"Swap sides",formation:"Formation",unknown:"Unknown",other:"Other",deep:"Deep / perimeter",
+videoTime:"Video time",
+stSrvFrom:"Click where the server stands",stSrvFromS:"On the serving team's half",
+stLand:"Click where the ball landed",stLandS:"Anywhere, outside the lines counts as out",
+stOc:"What happened?",stOcS:"Pick the outcome. Check the defender first",
+stSetAt:"Click where the set was placed",stSetAtS:"Where the ball goes to the striker",
+stSetQ:"How was the set?",stAtkFrom:"Click where the striker hit the ball",stAtkFromS:"On the attacking team's half",
+server:"Server",strikerP:"Striker",setter:"Setter",defenderP:"Defender",responsible:"on a clean point, who should have taken it (optional)",nobody:"Nobody",
+jump:"Jump",stand:"Standing",tech:"Technique",hammer:"Hammer",flat:"Flat",back:"Backspin",top:"Topspin",
+air:"Out of the air",block:"Block faced",
+point:"Clean point",deferr:"Defensive error",saved:"Saved (hard)",good:"Good pass",easy:"Easy defense",out:"Out",net:"Net / fault",
+goodH:"Good height",lowH:"Low height",goodD:"Good direct",poorD:"Poor direct",setErr:"Set error",direct:"Direct",bounce:"Bounce",
+freeBall:"Free ball over (no attack)",undo:"Undo",pointTo:"Point to",reason:"Reason",netTouch:"Net touch",double:"Double contact / push",fourC:"Too many contacts",foot:"Foot fault",otherR:"Other",
+setOver:"Set over",nextSet:"Start set",matchOver:"Match finished",rallies:"Rallies",time:"Time",scoreB:"Score",win:"Won",delRally:"Delete rally",
+confirmDel:"Delete this? This cannot be undone.",confirmDelMatch:"Delete this match and all its rallies? This cannot be undone.",
+sideHint:"Sides changed: the court display is flipped to match the video.",
+serve:"Serve",attack:"Attack",defense:"Defense",setA:"Set",free:"Free ball",
+player:"Player",choosePlayer:"Choose a player to see a report",action:"Action",from:"From",to:"To",opp:"Opponent",any:"Any",
+situation:"Score situation",tied:"Tied",leading:"Leading",trailing:"Trailing",tight:"Tight (both 8+)",setNo:"Set number",
+type:"Type",setType:"Set type",dist:"Set distance",dClose:"Close (≤2 m)",dMed:"Medium (2–4 m)",dFar:"Far (>4 m)",oppForm:"Opponent formation",
+dots:"Dots",zones:"Zones",origins:"Show origins",refresh:"Refresh data",exportCsv:"Export CSV",exportJson:"Backup JSON",
+total:"Total",svcPts:"Service points",pressure:"Pressure",neutral:"Neutral",errors:"Errors",winners:"Winners",forced:"Forced errors",
+goodPass:"Good pass",easyDef:"Easy",savedD:"Saved",defErr:"Def. errors",concede:"Clean points conceded",directPct:"Direct",goodQ:"Good quality",avgDist:"Avg. distance",
+inMatches:"from {m} matches",byTech:"By technique",bySet:"By set",matchesIn:"Matches in this report",noData:"No actions match these filters.",
+copy:"Copy",copied:"Copied",exportTitle:"Export",exportHint:"Copy this text and save it as a file.",
+pts:"pts",errs:"err",openVideo:"video",scout:"Scout this match",lineupBtn:"Lineup / subs",dup:"Same team twice",
+keyHint:"Keys: 1–9 pick an option, Z undo. Drag players to adjust positions",start:"Start",legendAtk:"Outcome of the ball",legendDef:"Result of the defense",legendSet:"Set quality",
+push:"Push (from below)",spill:"Spilled (espanar)",tooLow:"Too low",cover:"Cover touch",coverBtn:"Cover touch (defense not controlled)",secBtn:"Struck back on 2nd touch",sec2:"2nd touch",
+stCoverAt:"Click where the cover touch was made",stCoverQ:"How was the cover touch?",ok:"Playable, goes to attack",covFree:"Sent over (free ball)",covErr:"Cover error",legendCover:"Cover result",
+resetPos:"Reset positions",dragHint:"Drag the players to match their real positions",afterCover:"3rd touch, after a cover",playable:"Playable",
+code:"ID",game:"Game",playedFor:"Played for",teamHist:"Team history",search:"Search",inGame:"In this game",allPlayers:"All players",nGames:"{n} games",
+dupPlayer:"A player named \"{n}\" already exists ({c}). If it is the same person, close this and use that player. Click Save again to create a new one anyway.",usedExisting:"Existing player selected: {c}",codeTaken:"This ID is already used",
+exportData:"Export data",importData:"Import data",scope:"What to export",all:"Everything",byGame:"By game",byComp:"By tournament",byPeriod:"By date period",yourName:"Your name or club (shown to whoever imports)",exportBtn:"Export file",nothingSel:"Nothing matches this selection",
+impBadFile:"This file is not a Fistball Scout export",impFrom:"From",impTeams:"Teams",impPlayers:"Players",impMatches:"Games",newTeam:"New team",newPlayerOpt:"New player",sameRecord:"same record",sugMerge:"Same name and club: suggested merge",sameNameOther:"Same name, other club",otherPlayers:"Other players",
+confirmMerges:"I reviewed the player merges above",doImport:"Import",skip:"Skip",replace:"Replace mine",keepBoth:"Keep both",importIt:"Import",conflict:"Already in your data",impDone:"Imported {m} games · {p} new players · {mp} players merged",
+source:"Source",ownData:"My data",imported:"Imported",importedFrom:"imported from {n}",mergeInto:"Merge into",impHint:"Check each row. Players merged here keep your IDs and all their data is combined.",newCode:"new ID {c}",unknownSrc:"another user",
+scopeLbl:"Report by",byTeamOpt:"Team",byPlayerOpt:"Player",chooseTeam:"Choose a team to see its report",teamSel:"Team",incoming:"Incoming ball",incTech:"Incoming technique",fromServe:"Serve",fromAtk:"Attack / free ball",
+byDefender:"By defender",byIncoming:"By incoming ball",byZoneD:"By landing zone",byOwnForm:"By own formation",byPlayerT:"By player",problems:"Problems",cleanPts:"Clean points",
+ownForm:"Own formation",teamDefHint:"Team defense counts every opponent serve and attack that landed on this team's half, including clean points nobody touched. Balls out or into the net are left out.",
+plan:"Game plan",chooseOpp:"Choose an opponent team to build its game plan",oppTeam:"Opponent",keys:"Keys to the match",noKeys:"Not enough data yet for reliable keys. Scout more games against this team (each pattern needs at least 5 actions).",
+games:"Games",ralliesN:"Rallies",record:"Rallies won",ptsServe:"Points from serve",ptsAtk:"Points from attack",ptsErr:"Points from your errors",servers:"Servers",strikers:"Strikers",defenseZ:"Their defense",defenders:"Defenders",setters:"Setters",formations:"Formations",
+topZone:"Main target",weakFirst:"Weak first touch",cross:"Cross",line:"Line",tightShare:"Share at 8+",dirSet:"Win % direct",bncSet:"Win % bounce",lowSets:"Low / poor",
+zShort:"short",zMid:"middle",zDeep:"deep",zLeft:"left",zCenter:"center",zRight:"right",zTheir:"their {z}",zYour:"your {z}",
+kServeZone:"Serve to {z}: {p}% of serves there forced a weak first touch ({n} serves), vs {o}% overall.",
+kWeakDef:"Target {name}: {p}% of the balls he defends end in an error, spill or hard save ({n} balls).",
+kServer:"{name} is their most dangerous server: {p}% service points ({n} serves), aimed mostly at {z}.",
+kTight:"In tight moments (both teams 8+), {name} takes {s}% of their attacks with {w}% winners; favourite target: {z}.",
+kSetDep:"Their winner rate drops from {a}% on direct sets to {b}% on bounce sets from 4 m+. Serve hard to deny them direct sets.",
+kForm:"They defend mostly in {f} ({p}% of rallies).",kFormTrail:"When trailing they switch to {f} ({p}%).",
+kErrStriker:"{name} takes risks: {e}% of his attacks are errors ({n} attacks). Keep rallies long against him.",
+copySum:"Copy summary",clickRow:"Click a player to show only his balls on the map",allPlayersMap:"All players",basedOn:"Based on {g} games · {r} rallies",
+ask:"Ask the data",askPh:"Ask anything about your scouting data…",askBtn:"Ask",stop:"Stop",thinking:"Thinking…",askIntro:"Ask in plain language. Claude counts everything from your stored data (it never guesses numbers), says how many actions each answer is based on, and can draw heat maps.",
+examples:"Try for example",saveNote:"Save answer",savedNotes:"Saved answers",noNotes:"No saved answers yet.",newChat:"New conversation",
+pLook:"Looking up players, teams and games…",pCount:"Counting {a}…",pMap:"Drawing a map…",
+eNotGranted:"Asking Claude was not allowed in this view, so this feature is off.",eRate:"Too many questions right now. Wait a moment and try again.",eRefused:"Claude declined this question. Try rephrasing it.",eUpstream:"Something went wrong. Try again.",eSignin:"Please sign in to Claude again.",eUnavailable:"Asking Claude is not available here. Open the app inside Claude.",eTooBig:"Too much data for one question. Narrow it (a player, a team or a period).",
+noTools:"This Claude app can't run the data tools yet, so answers use a compact summary of your data and can't draw maps.",cut:"The answer was cut short. Ask for less at a time.",
+exServe:"Where does {p} serve when his team is trailing?",exWeak:"Which defender of {t} struggles most against short balls?",exComp:"Compare {p2}'s attacks on direct vs bounce sets",exTight:"Who attacks most for {t} at 8-8 or later, and where?"
+},pt:{
+matches:"Partidas",log:"Registro",reports:"Relatórios",library:"Jogadores e equipes",newMatch:"Nova partida",edit:"Editar",del:"Excluir",open:"Abrir",save:"Salvar",cancel:"Cancelar",close:"Fechar",
+saving:"Salvando…",savedSt:"Salvo neste computador",offline:"Não salvo: armazenamento indisponível",readonly:"Somente leitura: você vê os dados mas não pode alterá-los",
+noStore:"Este navegador está bloqueando o armazenamento; nada será salvo. Use Chrome, Edge ou Firefox, fora da janela anônima.",
+localNote:"Seus dados ficam salvos neste navegador, neste computador. Use Exportar dados → Tudo com frequência, como backup e para compartilhar com a equipe.",
+date:"Data",comp:"Competição",round:"Fase",teamA:"Equipe A",teamB:"Equipe B",env:"Ambiente",outdoor:"Campo (outdoor)",indoor:"Ginásio (indoor)",surface:"Piso",grass:"Grama natural",turf:"Grama sintética",floor:"Piso de ginásio",
+cond:"Condições",condHint:"ex.: sol, vento, chuva, noite",bestOf:"Melhor de",video:"Link do vídeo",notes:"Observações",lineup:"Escalação",bench:"Banco",
+S1:"Atacante esquerdo",S2:"Atacante direito",C:"Central / levantador",D1:"Defensor esquerdo",D2:"Defensor direito",
+players:"Jogadores",teams:"Equipes",name:"Nome",num:"Nº",hand:"Mão",right:"Destro",left:"Canhoto",role:"Função",team:"Equipe",striker:"Atacante",center:"Central",defender:"Defensor",allround:"Coringa",
+cat:"Categoria",men:"Masculino",women:"Feminino",mixed:"Misto",kind:"Tipo",club:"Clube",national:"Seleção",country:"País",
+addPlayer:"Adicionar jogador",addTeam:"Adicionar equipe",newPlayer:"+ Novo jogador",none:"—",
+noMatches:"Nenhuma partida ainda. Crie uma para começar.",noPlayers:"Nenhum jogador ainda.",noTeams:"Nenhuma equipe ainda.",needTeams:"Cadastre as duas equipes primeiro (Jogadores e equipes) ou crie aqui.",
+set:"Set",serving:"Sacando",swap:"Inverter lados",formation:"Formação",unknown:"Não definida",other:"Outra",deep:"Fundo / perímetro",
+videoTime:"Tempo do vídeo",
+stSrvFrom:"Clique onde o sacador está",stSrvFromS:"Na metade da equipe que saca",
+stLand:"Clique onde a bola caiu",stLandS:"Em qualquer lugar; fora das linhas conta como fora",
+stOc:"O que aconteceu?",stOcS:"Escolha o resultado. Confira o defensor antes",
+stSetAt:"Clique onde a bola foi levantada",stSetAtS:"Onde a bola chega para o atacante",
+stSetQ:"Como foi o levantamento?",stAtkFrom:"Clique onde o atacante bateu na bola",stAtkFromS:"Na metade da equipe que ataca",
+server:"Sacador",strikerP:"Atacante",setter:"Levantador",defenderP:"Defensor",responsible:"em ponto direto, quem deveria ter defendido (opcional)",nobody:"Ninguém",
+jump:"Com salto",stand:"Parado",tech:"Técnica",hammer:"Martelo",flat:"Chapado",back:"Backspin",top:"Topspin",
+air:"Bola de primeira (no ar)",block:"Com bloqueio",
+point:"Ponto direto",deferr:"Erro da defesa",saved:"Salvou (difícil)",good:"Boa defesa",easy:"Defesa fácil",out:"Fora",net:"Rede / falta",
+goodH:"Boa altura",lowH:"Altura baixa",goodD:"Direta boa",poorD:"Direta ruim",setErr:"Erro no levantamento",direct:"Direta",bounce:"Quicada",
+freeBall:"Bola de graça (sem ataque)",undo:"Desfazer",pointTo:"Ponto para",reason:"Motivo",netTouch:"Toque na rede",double:"Dois toques / empurrão",fourC:"Toques demais",foot:"Falta de pé",otherR:"Outro",
+setOver:"Fim do set",nextSet:"Iniciar set",matchOver:"Partida encerrada",rallies:"Jogadas",time:"Tempo",scoreB:"Placar",win:"Ponto",delRally:"Excluir jogada",
+confirmDel:"Excluir? Não é possível desfazer.",confirmDelMatch:"Excluir esta partida e todas as jogadas? Não é possível desfazer.",
+sideHint:"Troca de lado: a quadra foi invertida para acompanhar o vídeo.",
+serve:"Saque",attack:"Ataque",defense:"Defesa",setA:"Levantamento",free:"Bola de graça",
+player:"Jogador",choosePlayer:"Escolha um jogador para ver o relatório",action:"Ação",from:"De",to:"Até",opp:"Adversário",any:"Todos",
+situation:"Situação do placar",tied:"Empatado",leading:"Vencendo",trailing:"Perdendo",tight:"Apertado (ambos 8+)",setNo:"Número do set",
+type:"Tipo",setType:"Tipo de levantamento",dist:"Distância do levantamento",dClose:"Perto (≤2 m)",dMed:"Média (2–4 m)",dFar:"Longe (>4 m)",oppForm:"Formação adversária",
+dots:"Pontos",zones:"Zonas",origins:"Mostrar origens",refresh:"Atualizar dados",exportCsv:"Exportar CSV",exportJson:"Backup JSON",
+total:"Total",svcPts:"Pontos de saque",pressure:"Pressão",neutral:"Neutro",errors:"Erros",winners:"Pontos",forced:"Erros forçados",
+goodPass:"Boa defesa",easyDef:"Fácil",savedD:"Salvou",defErr:"Erros de defesa",concede:"Pontos diretos sofridos",directPct:"Direta",goodQ:"Boa qualidade",avgDist:"Distância média",
+inMatches:"em {m} partidas",byTech:"Por técnica",bySet:"Por levantamento",matchesIn:"Partidas neste relatório",noData:"Nenhuma ação com esses filtros.",
+copy:"Copiar",copied:"Copiado",exportTitle:"Exportar",exportHint:"Copie este texto e salve como arquivo.",
+pts:"pts",errs:"erro",openVideo:"vídeo",scout:"Analisar esta partida",lineupBtn:"Escalação / substituições",dup:"Mesma equipe duas vezes",
+keyHint:"Teclas: 1–9 escolhem opção, Z desfaz. Arraste jogadores para ajustar posições",start:"Início",legendAtk:"Resultado da bola",legendDef:"Resultado da defesa",legendSet:"Qualidade do levantamento",
+push:"Por baixo (push)",spill:"Espanou",tooLow:"Baixa demais",cover:"Cobertura",coverBtn:"Cobertura (defesa sem controle)",secBtn:"Devolvida no 2º toque",sec2:"2º toque",
+stCoverAt:"Clique onde foi feita a cobertura",stCoverQ:"Como foi a cobertura?",ok:"Jogável, vai para o ataque",covFree:"Passou de graça",covErr:"Erro na cobertura",legendCover:"Resultado da cobertura",
+resetPos:"Restaurar posições",dragHint:"Arraste os jogadores para as posições reais",afterCover:"3º toque, após cobertura",playable:"Jogável",
+code:"ID",game:"Jogo",playedFor:"Jogou por",teamHist:"Histórico de equipes",search:"Buscar",inGame:"Neste jogo",allPlayers:"Todos os jogadores",nGames:"{n} jogos",
+dupPlayer:"Já existe um jogador chamado \"{n}\" ({c}). Se for a mesma pessoa, feche e use esse jogador. Clique em Salvar de novo para criar outro mesmo assim.",usedExisting:"Jogador existente selecionado: {c}",codeTaken:"Este ID já está em uso",
+exportData:"Exportar dados",importData:"Importar dados",scope:"O que exportar",all:"Tudo",byGame:"Por jogo",byComp:"Por torneio",byPeriod:"Por período",yourName:"Seu nome ou clube (visível para quem importar)",exportBtn:"Exportar arquivo",nothingSel:"Nada corresponde a essa seleção",
+impBadFile:"Este arquivo não é uma exportação do Fistball Scout",impFrom:"De",impTeams:"Equipes",impPlayers:"Jogadores",impMatches:"Jogos",newTeam:"Nova equipe",newPlayerOpt:"Novo jogador",sameRecord:"mesmo registro",sugMerge:"Mesmo nome e clube: sugestão de unir",sameNameOther:"Mesmo nome, outro clube",otherPlayers:"Outros jogadores",
+confirmMerges:"Revisei as uniões de jogadores acima",doImport:"Importar",skip:"Pular",replace:"Substituir o meu",keepBoth:"Manter os dois",importIt:"Importar",conflict:"Já existe nos seus dados",impDone:"Importados {m} jogos · {p} jogadores novos · {mp} jogadores unidos",
+source:"Origem",ownData:"Meus dados",imported:"Importados",importedFrom:"importado de {n}",mergeInto:"Unir com",impHint:"Confira cada linha. Jogadores unidos mantêm seus IDs e todos os dados são combinados.",newCode:"novo ID {c}",unknownSrc:"outro usuário",
+scopeLbl:"Relatório por",byTeamOpt:"Equipe",byPlayerOpt:"Jogador",chooseTeam:"Escolha uma equipe para ver o relatório",teamSel:"Equipe",incoming:"Bola recebida",incTech:"Técnica da bola recebida",fromServe:"Saque",fromAtk:"Ataque / bola de graça",
+byDefender:"Por defensor",byIncoming:"Por bola recebida",byZoneD:"Por zona onde caiu",byOwnForm:"Pela própria formação",byPlayerT:"Por jogador",problems:"Problemas",cleanPts:"Pontos diretos",
+ownForm:"Formação própria",teamDefHint:"A defesa da equipe conta todos os saques e ataques adversários que caíram na metade dela, inclusive pontos diretos sem toque. Bolas fora ou na rede ficam de fora.",
+plan:"Plano de jogo",chooseOpp:"Escolha uma equipe adversária para montar o plano de jogo",oppTeam:"Adversário",keys:"Chaves da partida",noKeys:"Ainda não há dados suficientes. Analise mais jogos contra essa equipe (cada padrão precisa de pelo menos 5 ações).",
+games:"Jogos",ralliesN:"Jogadas",record:"Jogadas vencidas",ptsServe:"Pontos de saque",ptsAtk:"Pontos de ataque",ptsErr:"Pontos por erros seus",servers:"Sacadores",strikers:"Atacantes",defenseZ:"Defesa deles",defenders:"Defensores",setters:"Levantadores",formations:"Formações",
+topZone:"Alvo principal",weakFirst:"Primeiro toque fraco",cross:"Diagonal",line:"Paralela",tightShare:"Parcela em 8+",dirSet:"% ponto direta",bncSet:"% ponto quicada",lowSets:"Baixas / ruins",
+zShort:"curta",zMid:"meio",zDeep:"fundo",zLeft:"esquerda",zCenter:"centro",zRight:"direita",zTheir:"zona {z} deles",zYour:"sua zona {z}",
+kServeZone:"Saque na {z}: {p}% desses saques forçaram um primeiro toque fraco ({n} saques), contra {o}% no geral.",
+kWeakDef:"Ataque {name}: {p}% das bolas que ele defende terminam em erro, espanada ou defesa difícil ({n} bolas).",
+kServer:"{name} é o sacador mais perigoso: {p}% de pontos de saque ({n} saques), principalmente na {z}.",
+kTight:"Em momentos apertados (ambos 8+), {name} faz {s}% dos ataques com {w}% de pontos; alvo preferido: {z}.",
+kSetDep:"O aproveitamento deles cai de {a}% em bolas diretas para {b}% em bolas quicadas a 4 m+. Saque forte para negar a bola direta.",
+kForm:"Eles defendem principalmente em {f} ({p}% das jogadas).",kFormTrail:"Quando estão perdendo, mudam para {f} ({p}%).",
+kErrStriker:"{name} arrisca muito: {e}% dos ataques são erros ({n} ataques). Alongue as jogadas contra ele.",
+copySum:"Copiar resumo",clickRow:"Clique em um jogador para ver só as bolas dele no mapa",allPlayersMap:"Todos",basedOn:"Com base em {g} jogos · {r} jogadas",
+ask:"Pergunte aos dados",askPh:"Pergunte qualquer coisa sobre seus dados…",askBtn:"Perguntar",stop:"Parar",thinking:"Pensando…",askIntro:"Pergunte em linguagem natural. O Claude calcula tudo a partir dos seus dados (nunca inventa números), informa em quantas ações cada resposta se baseia e pode desenhar mapas de calor.",
+examples:"Experimente, por exemplo",saveNote:"Salvar resposta",savedNotes:"Respostas salvas",noNotes:"Nenhuma resposta salva ainda.",newChat:"Nova conversa",
+pLook:"Buscando jogadores, equipes e jogos…",pCount:"Contando {a}…",pMap:"Desenhando um mapa…",
+eNotGranted:"O uso do Claude não foi permitido nesta visualização, então este recurso está desligado.",eRate:"Muitas perguntas agora. Espere um pouco e tente de novo.",eRefused:"O Claude recusou esta pergunta. Tente reformular.",eUpstream:"Algo deu errado. Tente de novo.",eSignin:"Entre no Claude novamente.",eUnavailable:"Perguntar ao Claude não está disponível aqui. Abra o app dentro do Claude.",eTooBig:"Dados demais para uma pergunta. Restrinja (um jogador, uma equipe ou um período).",
+noTools:"Este app do Claude ainda não executa as ferramentas de dados; as respostas usam um resumo compacto e não desenham mapas.",cut:"A resposta foi cortada. Pergunte menos de cada vez.",
+exServe:"Onde {p} saca quando a equipe dele está perdendo?",exWeak:"Qual defensor do {t} tem mais dificuldade com bolas curtas?",exComp:"Compare os ataques de {p2} em bola direta e quicada",exTight:"Quem mais ataca no {t} a partir de 8-8, e para onde?"
+}};
+const S={ask:{items:[],turns:[],busy:false,notes:null},plan:{team:'',f:{},sel:{srv:'',atk:''}},lang:'en',view:'matches',players:{},teams:{},matches:{},sets:{},loaded:{},cur:null,curSet:1,srv:'A',step:'srvFrom',r:null,c:null,hist:[],
+  clock:{base:0,run:null},rep:{scope:'player',tid:'',pid:'',k:'serve',mode:'dots',orig:true,f:{}},repSets:null,canWrite:true,store:'wait'};
+try{const l=localStorage.getItem('fs_lang');if(l==='pt'||l==='en')S.lang=l;const v=localStorage.getItem('fs_view');if(v)S.view=v;}catch(e){}
+const t=(k,o)=>{let s=(TX[S.lang][k]??TX.en[k]??k);if(o)for(const x in o)s=s.replace('{'+x+'}',o[x]);return s};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const POS=['S1','S2','C','D1','D2'];
+const FORMS=['','W','U','V','Deep','Other'];
+const formName=f=>f===''?t('unknown'):f==='W'?'W / X':f==='Deep'?t('deep'):f==='Other'?t('other'):f;
+const TECH=['hammer','flat','back','top','push'];
+const OCS=['point','deferr','saved','spill','good','easy','out','net'];
+const OCC={point:'#d7263d',deferr:'#f46036',saved:'#f2c14e',spill:'#b05fd6',good:'#2e86ab',easy:'#9db4c0',out:'#1b1b1e',net:'#7d7d7d'};
+const SETQ=['goodH','lowH','tooLow','goodD','poorD','setErr'];
+const SQC={goodH:'#2e86ab',goodD:'#2e86ab',lowH:'#f2c14e',tooLow:'#f46036',poorD:'#f2c14e',setErr:'#d7263d'};
+const CQ=['ok','free','err'];const CQC={ok:'#2e86ab',free:'#f2c14e',err:'#d7263d'};
+const other=tm=>tm==='A'?'B':'A';
+
+/* ---------- storage ---------- */
+let db=null,user=null;const wq={};let pending=0;
+function status(){const el=$('#status');const sp=el.querySelector('span');el.className='status';
+  if(S.store==='none'){el.classList.add('err');sp.textContent=t('offline');return}
+  if(!S.canWrite){el.classList.add('warn');sp.textContent=t('readonly');return}
+  if(pending>0){el.classList.add('warn');sp.textContent=t('saving');return}
+  sp.textContent=S.store==='ok'?t('savedSt'):'…'}
+function write(path,data){if(!db||!S.canWrite)return Promise.resolve();pending++;status();
+  const p=(wq[path]||Promise.resolve()).then(()=>db.doc(path).set(data)).catch(e=>onErr(e,()=>db.doc(path).set(data))).finally(()=>{pending--;status()});
+  wq[path]=p;return p}
+function remove(path){if(!db||!S.canWrite)return Promise.resolve();pending++;status();
+  const p=(wq[path]||Promise.resolve()).then(()=>db.doc(path).delete()).catch(e=>onErr(e)).finally(()=>{pending--;status()});wq[path]=p;return p}
+async function onErr(e,retry){const c=e&&e.code;
+  if(c==='unavailable'&&retry){await new Promise(r=>setTimeout(r,500+Math.random()*800));try{return await retry()}catch(e2){}}
+  if(c==='invalid_argument'){S.canWrite=false;toast(t('readonly'))}
+  else if(c==='quota_exceeded'){toast('Storage full: '+(e.message||''))}
+  else toast('Save failed: '+(e&&e.message||c||'error'));status()}
+function strip(o){const r=clone(o);delete r.id;return r}
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+function subscribe(col,key){let timer=setTimeout(()=>{if(!S.loaded[key]){S.loaded[key]=true;render()}},10000);
+  db.collection(col).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>{o[d.id]={id:d.id,...clone(d.data())}});S[key]=o;
+    if(!snap.metadata.fromCache){clearTimeout(timer);if(key!=='teams')backfill(key)}S.loaded[key]=true;S.store='ok';status();renderSoft()},
+   e=>{clearTimeout(timer);S.loaded[key]=true;toast('Load error: '+(e.message||e.code));render()})}
+async function openLocalDb(){const mem=new Map();let idb=null;
+  try{idb=await new Promise((res,rej)=>{const r=indexedDB.open('fistball-scout',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+    await new Promise((res,rej)=>{const rq=idb.transaction('docs').objectStore('docs').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){mem.set(c.key,c.value);c.continue()}else res()};rq.onerror=()=>rej(rq.error)})}
+  catch(e){idb=null;try{const raw=localStorage.getItem('fistball-scout-db');if(raw)for(const[k,v]of Object.entries(JSON.parse(raw)))mem.set(k,v)}catch(e2){}}
+  let lsT;const persistLS=()=>{clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem('fistball-scout-db',JSON.stringify(Object.fromEntries(mem)))}catch(e){toast('Storage full: export a backup and delete old games')}},200)};
+  const put=(k,v)=>new Promise((res,rej)=>{if(!idb){persistLS();return res()}const tx=idb.transaction('docs','readwrite');const st=tx.objectStore('docs');v===undefined?st.delete(k):st.put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)});
+  const subs=[];let nt;const notify=()=>{clearTimeout(nt);nt=setTimeout(()=>subs.forEach(f=>f()),60)};
+  const snapD=p=>{const d=mem.get(p);return{id:p.split('/').pop(),exists:!!d,data:()=>d?JSON.parse(JSON.stringify(d)):undefined,metadata:{fromCache:false,hasPendingWrites:false}}};
+  const colDocs=(col,flt)=>[...mem.keys()].filter(p=>p.slice(0,p.lastIndexOf('/'))===col).filter(p=>flt.every(([f,,v])=>mem.get(p)[f]===v)).sort().map(snapD);
+  const query=(col,flt=[])=>({where:(f,op,v)=>query(col,[...flt,[f,op,v]]),get:async()=>{const docs=colDocs(col,flt);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}},
+    onSnapshot(next){const fire=()=>{const docs=colDocs(col,flt);next({docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};subs.push(fire);setTimeout(fire,0);return()=>{}}});
+  const docRef=p=>({path:p,id:p.split('/').pop(),get:async()=>snapD(p),set:async d=>{mem.set(p,JSON.parse(JSON.stringify(d)));await put(p,mem.get(p));notify()},delete:async()=>{mem.delete(p);await put(p,undefined);notify()}});
+  try{await navigator.storage?.persist?.()}catch(e){}
+  return{doc:docRef,collection:c=>query(c),kind:idb?'idb':'ls'}}
+async function init(){render();
+  try{db=await openLocalDb()}catch(e){db=null}
+  if(!db){S.store='none';status();render();return}
+  try{if(user){const w=await user.can('data.write');if(w===false)S.canWrite=false}}catch(e){}
+  S.store='ok';status();subscribe('players','players');subscribe('teams','teams');subscribe('matches','matches')}
+async function loadSets(mid){if(!db){return}
+  try{const q=await db.collection('sets').where('matchId','==',mid).get();const o={};q.docs.forEach(d=>{const v=clone(d.data());o[v.n]={id:d.id,...v}});
+    if(S.cur===mid){S.sets=o;const ns=Object.keys(o).map(Number);S.curSet=ns.length?Math.max(...ns):1;initSet();render()}}
+  catch(e){toast('Load error: '+(e.message||e.code))}}
+async function loadAllSets(){if(!db){S.repSets=Object.values(S.sets);return}
+  try{const q=await db.collection('sets').get();S.repSets=q.docs.map(d=>({id:d.id,...d.data()}))}catch(e){toast('Load error: '+(e.message||e.code));S.repSets=[]}}
+
+/* ---------- helpers ---------- */
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2600)}
+const pname=id=>{const p=S.players[id];return p?(p.num?p.num+' ':'')+p.name:'?'};
+const tname=id=>S.teams[id]?.name||'?';
+const pcode=id=>S.players[id]?.code||'';const gcode=id=>S.matches[id]?.code||'';
+function nextCode(kind){const col=kind==='p'?S.players:S.matches;let mx=0;for(const o of Object.values(col)){const r=/^[PG]-(\d+)$/i.exec(o.code||'');if(r)mx=Math.max(mx,+r[1])}return(kind==='p'?'P-':'G-')+String(mx+1).padStart(4,'0')}
+function codeTaken(kind,code,self){const col=kind==='p'?S.players:S.matches;return Object.values(col).some(o=>o.id!==self&&(o.code||'').toLowerCase()===code.toLowerCase())}
+function rosterIds(m,tm){const lu=m.lineup?.[tm]||{};return[...new Set([...POS.map(p=>lu[p]),...(lu.bench||[]),...(m.roster?.[tm]||[])].filter(Boolean))]}
+function teamHist(pid){const h={};for(const m of Object.values(S.matches))for(const tm of['A','B']){if(!rosterIds(m,tm).includes(pid))continue;const x=h[m[tm]]||(h[m[tm]]={team:m[tm],n:0,first:m.date,last:m.date});x.n++;if((m.date||'')<(x.first||''))x.first=m.date;if((m.date||'')>(x.last||''))x.last=m.date}
+  return Object.values(h).sort((a,b)=>(b.last||'').localeCompare(a.last||''))}
+const histTxt=pid=>teamHist(pid).map(x=>`${tname(x.team)} (${(x.first||'').slice(0,4)}${x.last&&x.last.slice(0,4)!==(x.first||'').slice(0,4)?'–'+x.last.slice(0,4):''})`).join(', ');
+const S2={bf:{}};
+function backfill(key){if(S2.bf[key]||!S.canWrite||!db)return;S2.bf[key]=true;const kind=key==='players'?'p':'g';
+  const list=Object.values(S[key]).filter(o=>!o.code).sort((a,b)=>key==='players'?(a.name||'').localeCompare(b.name||''):((a.date||'')+(a.created||'')).localeCompare((b.date||'')+(b.created||'')));
+  for(const o of list){o.code=nextCode(kind);write(key+'/'+o.id,strip(o))}}
+const dims=env=>env==='indoor'?{L:40,W:20,ro:3}:{L:50,W:20,ro:6};
+function fmtT(s){if(s==null||isNaN(s))return'';s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function parseT(v){if(!v)return 0;const p=String(v).trim().split(':').map(Number);if(p.some(isNaN))return 0;return p.reduce((a,b)=>a*60+b,0)}
+function clockNow(){const c=S.clock;return c.run?c.base+(Date.now()-c.run)/1000:c.base}
+function ytLink(url,s){if(!url)return'';try{const u=new URL(url);u.searchParams.set('t',Math.max(0,Math.floor(s||0))+'s');return u.toString()}catch(e){return''}}
+function setScore(sd){let a=sd?.adj?.[0]||0,b=sd?.adj?.[1]||0;for(const r of sd?.rallies||[])r.win==='A'?a++:b++;return[a,b]}
+const setOver=([a,b])=>(Math.max(a,b)>=11&&Math.abs(a-b)>=2)||Math.max(a,b)>=15;
+function setsWon(m,sets){let a=0,b=0;for(const n in sets){const s=setScore(sets[n]);if(setOver(s))s[0]>s[1]?a++:b++}return[a,b]}
+const M=()=>S.matches[S.cur];
+const SD=()=>S.sets[S.curSet];
+function lineupOf(tm){return(M()?.lineup||{})[tm]||{}}
+const FL={d:{S1:[.24,.25],S2:[.24,.75],C:[.44,.5],D1:[.72,.25],D2:[.72,.75]},W:{S1:[.22,.2],S2:[.22,.8],C:[.3,.5],D1:[.68,.3],D2:[.68,.7]},
+  U:{S1:[.22,.15],S2:[.22,.85],C:[.78,.5],D1:[.62,.2],D2:[.62,.8]},V:{S1:[.22,.15],S2:[.22,.85],C:[.78,.5],D1:[.5,.33],D2:[.5,.67]},Deep:{S1:[.45,.12],S2:[.45,.88],C:[.7,.5],D1:[.82,.22],D2:[.82,.78]}};
+function spot(env,tm,pos){const m=M();const{L,W}=dims(env),H=L/2;const f=m?.form?.[tm]||'';const cu=m?.pos?.[tm]?.[f||'d']?.[pos];if(cu)return cu;
+  const F=(FL[f]||FL.d)[pos];const P=[-F[0]*H,F[1]*W];return tm==='A'?P:[-P[0],W-P[1]]}
+function movePlayer(tm,pos,x,y){const m=M();const{L,W,ro}=dims(m.env),H=L/2;x=tm==='A'?Math.min(-.3,Math.max(-H-ro,x)):Math.max(.3,Math.min(H+ro,x));y=Math.max(-ro,Math.min(W+ro,y));
+  const f=m.form?.[tm]||'d';m.pos=m.pos||{};m.pos[tm]=m.pos[tm]||{};m.pos[tm][f]={...(m.pos[tm][f]||{}),[pos]:[r1(x),r1(y)]};write('matches/'+S.cur,strip(m));renderLog()}
+function nearest(tm,x,y,excl=[],only=null){const m=M();const lu=lineupOf(tm);let best=null,bd=1e9;
+  for(const pos of only||POS){const pid=lu[pos];if(!pid||excl.includes(pid))continue;const[sx,sy]=spot(m.env,tm,pos);const d=(sx-x)**2+(sy-y)**2;if(d<bd){bd=d;best=pid}}return best}
+function onCourt(tm){const lu=lineupOf(tm);return POS.map(p=>lu[p]).filter(Boolean)}
+
+/* ---------- rally state machine ---------- */
+function initSet(){const sd=SD();if(!sd){S.sets[S.curSet]={matchId:S.cur,n:S.curSet,rallies:[],adj:[0,0],first:'A',swapped:false};}
+  const s=SD();const last=s.rallies[s.rallies.length-1];S.srv=last?other(last.win):(s.first||'A');newRally()}
+function newRally(){S.r={acts:[],t:null};S.c=null;S.step='srvFrom';S.hist=[]}
+function snap(){S.hist.push(JSON.stringify({r:S.r,c:S.c,step:S.step}))}
+function undo(){if(!S.hist.length)return;const h=JSON.parse(S.hist.pop());S.r=h.r;S.c=h.c;S.step=h.step;renderLog()}
+function lastBy(pid,k){for(const n of Object.keys(S.sets).sort((a,b)=>b-a)){const rs=S.sets[n].rallies;for(let i=rs.length-1;i>=0;i--)for(const a of rs[i].acts)if(a.p===pid&&a.k===k)return a}return null}
+function lastServer(tm){for(const n of Object.keys(S.sets).sort((a,b)=>b-a)){const rs=S.sets[n].rallies;for(let i=rs.length-1;i>=0;i--){const a=rs[i].acts[0];if(a&&a.k==='serve'&&a.tm===tm&&onCourt(tm).includes(a.p))return a.p}}
+  return lineupOf(tm).S1||onCourt(tm)[0]||null}
+function courtClick(x,y){if(!S.canWrite)return;const m=M();const{L,W,ro}=dims(m.env);const H=L/2;
+  const side=x<0?'A':'B';const st=S.step;
+  if(st==='srvFrom'){if(side!==S.srv){toast(t('stSrvFromS'));return}snap();S.r.t=Math.round(clockNow());
+    const p=lastServer(S.srv);const prev=p?lastBy(p,'serve'):null;S.c={k:'serve',tm:S.srv,p,x:r1(x),y:r1(y),st:prev?.st||'jump',te:prev?.te||''};S.step='land'}
+  else if(st==='land'){snap();S.c.lx=r1(x);S.c.ly=r1(y);const opp=other(S.c.tm);const inOpp=opp==='A'?(x<0&&x>=-H&&y>=0&&y<=W):(x>0&&x<=H&&y>=0&&y<=W);
+    S.c.d=inOpp?nearest(opp,x,y):null;S.c.sugOut=!inOpp;S.step='oc'}
+  else if(st==='setAt'){const off=S.off;if(side!==off){toast(t('stSetAtS'));return}snap();const ld=lastDef();
+    let p=lineupOf(off).C;if(!p||p===ld?.p)p=nearest(off,x,y,[ld?.p].filter(Boolean),['C','S1','S2','D1','D2']);
+    S.c={k:'set',tm:off,p,x:r1(x),y:r1(y)};S.step='setQ'}
+  else if(st==='coverAt'){const off=S.off;if(side!==off){toast(t('stSetAtS'));return}snap();const ld=lastDef();
+    const p=nearest(off,x,y,[ld?.p].filter(Boolean));S.c={k:'cover',tm:off,p,x:r1(x),y:r1(y)};S.step='coverQ'}
+  else if(st==='atkFrom'){const off=S.off;if(side!==off){toast(t('stAtkFromS'));return}snap();const la=S.r.acts[S.r.acts.length-1];const ex=[la?.p].filter(Boolean);
+    let p=nearest(off,x,y,ex,['S1','S2']);if(!p)p=nearest(off,x,y,ex);const prev=p?lastBy(p,'atk'):null;
+    S.c={k:'atk',tm:off,p,x:r1(x),y:r1(y),st:prev?.st||'jump',te:'',air:false,blk:false};if(S.r.nx==='sec')S.c.sec=true;if(S.r.nx==='cov')S.c.cov=true;S.r.nx=null;S.step='land'}
+  renderLog()}
+const r1=v=>Math.round(v*10)/10;
+function lastDef(){for(let i=S.r.acts.length-1;i>=0;i--)if(S.r.acts[i].k==='def')return S.r.acts[i];return null}
+function lastSet(){for(let i=S.r.acts.length-1;i>=0;i--)if(S.r.acts[i].k==='set')return S.r.acts[i];return null}
+function pickOutcome(oc){snap();const c=S.c;c.oc=oc;const opp=other(c.tm);const d=c.d||null;delete c.sugOut;S.r.acts.push(c);
+  if(oc==='point'||oc==='deferr'){if(d)S.r.acts.push({k:'def',tm:opp,p:d,x:c.lx,y:c.ly,q:oc});endRally(c.tm,oc);return}
+  if(oc==='out'||oc==='net'){endRally(opp,oc);return}
+  S.r.acts.push({k:'def',tm:opp,p:d,x:c.lx,y:c.ly,q:oc});S.off=opp;S.c=null;S.step='setAt';renderLog()}
+function pickSetQ(q){snap();const c=S.c;c.q=q;c.ty=(q==='goodD'||q==='poorD')?'direct':(q==='setErr'?(c.ty||''):'bounce');c.dist=r1(Math.abs(c.x));S.r.acts.push(c);
+  if(q==='setErr'){endRally(other(c.tm),'setErr');return}S.c=null;S.step='atkFrom';renderLog()}
+function coverTouch(){snap();S.step='coverAt';renderLog()}
+function secondTouch(){snap();S.r.nx='sec';S.step='atkFrom';renderLog()}
+function pickCover(q){snap();const c=S.c;c.q=q;S.r.acts.push(c);
+  if(q==='err'){endRally(other(c.tm),'covErr');return}
+  if(q==='free'){S.c={k:'free',tm:c.tm,p:c.p,x:c.x,y:c.y,st:'stand',te:''};S.step='land';renderLog();return}
+  S.r.nx='cov';S.c=null;S.step='atkFrom';renderLog()}
+function freeBall(){snap();const ld=lastDef();const off=S.off;S.c={k:'free',tm:off,p:ld?.p||onCourt(off)[0]||null,x:ld?.x??0,y:ld?.y??10,st:'stand',te:''};S.step='land';renderLog()}
+function endRally(win,why){const sd=SD();const m=M();
+  const rally={id:uid(),t:S.r.t,srv:S.srv,form:{...(m.form||{A:'',B:''})},on:{A:POS.map(p=>lineupOf('A')[p]||null),B:POS.map(p=>lineupOf('B')[p]||null)},pos:{A:POS.map(p=>spot(m.env,'A',p)),B:POS.map(p=>spot(m.env,'B',p))},acts:S.r.acts,win,why};
+  sd.rallies.push(rally);S.srv=other(win);newRally();saveSet(S.curSet);renderLog()}
+function manualPoint(win){const why=$('#why')?.value||'other';if(S.c&&S.c.k!=='def'){}endRally(win,why)}
+function saveSet(n){const sd=S.sets[n];let a=sd.adj?.[0]||0,b=sd.adj?.[1]||0;for(const r of sd.rallies){r.sc=[a,b];r.win==='A'?a++:b++}
+  const path='sets/'+S.cur+'__'+n;write(path,strip({...sd,matchId:S.cur,n}));
+  const m=M();const sets=Object.keys(S.sets).map(Number).sort((x,y)=>x-y).map(k=>setScore(S.sets[k]));m.sets=sets;write('matches/'+S.cur,strip(m))}
+function nextSet(){const prev=SD();S.curSet++;S.sets[S.curSet]={matchId:S.cur,n:S.curSet,rallies:[],adj:[0,0],first:other(prev?.first||'A'),swapped:!prev?.swapped};
+  S.srv=S.sets[S.curSet].first;newRally();saveSet(S.curSet);toast(t('sideHint'));renderLog()}
+
+/* ---------- court SVG ---------- */
+function courtSVG(env,{swap=false,marks='',spots='',half=null,id='cv'}={}){const{L,W,ro}=dims(env);const H=L/2;
+  const vb=[-H-ro,-ro,L+2*ro,W+2*ro];const tf=swap?`transform="rotate(180 0 ${W/2})"`:'';
+  const lw=.12;let s=`<svg id="${id}" viewBox="${vb.join(' ')}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="court">`;
+  s+=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="var(--run)"/>`;
+  s+=`<g ${tf}>`;
+  s+=`<rect x="${-H}" y="0" width="${L}" height="${W}" fill="var(--grass)"/>`;
+  for(let i=0;i<10;i++){s+=`<rect x="${-H+i*L/10}" y="0" width="${L/20}" height="${W}" fill="var(--grass2)" opacity=".5"/>`}
+  if(half){s+=`<rect x="${half==='A'?-H:0}" y="0" width="${H}" height="${W}" fill="#fff" opacity=".10"/>`}
+  s+=`<g stroke="var(--chalk)" stroke-width="${lw}" fill="none"><rect x="${-H}" y="0" width="${L}" height="${W}"/><line x1="-3" y1="0" x2="-3" y2="${W}" stroke-dasharray=".5 .4"/><line x1="3" y1="0" x2="3" y2="${W}" stroke-dasharray=".5 .4"/></g>`;
+  s+=`<line x1="0" y1="${-.8}" x2="0" y2="${W+.8}" stroke="#fff" stroke-width=".28"/><circle cx="0" cy="${-.8}" r=".35" fill="#fff"/><circle cx="0" cy="${W+.8}" r=".35" fill="#fff"/>`;
+  s+=spots+marks+`</g></svg>`;return s}
+function svgPt(svg,ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+function markAct(a,i,live){let s='';const col=a.tm==='A'?'var(--A)':'var(--B)';
+  if(a.k==='serve'||a.k==='atk'||a.k==='free'){s+=`<circle cx="${a.x}" cy="${a.y}" r=".55" fill="${col}" stroke="#fff" stroke-width=".12"/>`;
+    if(a.lx!=null){s+=`<line x1="${a.x}" y1="${a.y}" x2="${a.lx}" y2="${a.ly}" stroke="#fff" stroke-width=".12" stroke-dasharray=".4 .3" opacity=".9"/>`;
+      s+=`<circle cx="${a.lx}" cy="${a.ly}" r=".55" fill="${a.oc?OCC[a.oc]:'#fff'}" stroke="#fff" stroke-width=".14"/>`}}
+  if(a.k==='set'){s+=`<rect x="${a.x-.45}" y="${a.y-.45}" width=".9" height=".9" transform="rotate(45 ${a.x} ${a.y})" fill="${col}" stroke="#fff" stroke-width=".12"/>`}
+  return s}
+
+/* ---------- views ---------- */
+function nav(){const items=[['matches',t('matches')],['log',t('log')],['reports',t('reports')],['plan',t('plan')],['library',t('library')]];
+  $('#nav').innerHTML=items.map(([k,l])=>`<button data-act="view" data-v="${k}" aria-current="${S.view===k}" ${k==='log'&&!S.cur?'disabled':''}>${l}</button>`).join('');
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.lang));document.documentElement.lang=S.lang==='pt'?'pt-BR':'en'}
+function render(){nav();status();const app=$('#app');let h='';
+  if(S.store==='none')h+=`<div class="banner">${t('noStore')}</div>`;
+  if(S.store==='wait'&&!db){app.innerHTML=h+`<div class="empty">Loading…</div>`;return}
+  if(S.view==='log'&&!S.cur)S.view='matches';
+  if(db&&!S.loaded.matches){app.innerHTML=h+`<div class="empty">Loading…</div>`;return}
+  if(S.view==='matches')h+=vMatches();else if(S.view==='library')h+=vLibrary();else if(S.view==='reports')h+=vReports();else if(S.view==='plan')h+=vPlan();else if(S.view==='log'){app.innerHTML=h+'<div id="logv"></div>';renderLog();return}
+  app.innerHTML=h;if(S.view==='reports')afterReports();if(S.view==='plan')afterPlan();}
+function renderSoft(){if($('#modal').hidden||S.view==='log')render()}
+function vMatches(){const ms=Object.values(S.matches).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  let h=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2>${t('matches')}</h2><div class="row"><button class="btn" data-act="exportOpen">⇩ ${t('exportData')}</button><button class="btn" data-act="importBtn" ${S.canWrite?'':'disabled'}>⇧ ${t('importData')}</button><input type="file" id="impFile" data-act="impFile" accept=".json,application/json" hidden><button class="btn pri" data-act="newMatch" ${S.canWrite?'':'disabled'}>${t('newMatch')}</button></div></div>`;
+  h+=`<p class="small muted" style="margin:-4px 0 12px">${t('localNote')}</p>`;
+  if(!ms.length)return h+`<div class="card empty">${t('noMatches')}</div>`;
+  h+=`<div class="row" style="margin-bottom:10px"><input class="srch" data-act="mq" placeholder="${t('search')}: ${t('code')}, ${t('team').toLowerCase()}, ${t('comp').toLowerCase()}…" value="${esc(S.mq||'')}" style="flex:1;max-width:420px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:40px"></div>`;
+  const q=(S.mq||'').toLowerCase().trim();const shown=q?ms.filter(m=>[m.code,m.date,tname(m.A),tname(m.B),m.comp,m.round].join(' ').toLowerCase().includes(q)):ms;
+  h+=`<div class="card" style="padding:0;overflow-x:auto"><table><thead><tr><th>${t('code')}</th><th>${t('date')}</th><th>${t('teamA')}</th><th>${t('teamB')}</th><th>${t('comp')}</th><th>${t('env')}</th><th>${t('set')}s</th><th></th></tr></thead><tbody>`;
+  for(const m of shown){const sw=(m.sets||[]).filter(setOver);const a=sw.filter(s=>s[0]>s[1]).length,b=sw.length-a;
+    h+=`<tr><td style="white-space:nowrap"><b>${esc(m.code||'')}</b></td><td style="white-space:nowrap">${esc(m.date)}</td><td><b>${esc(tname(m.A))}</b></td><td><b>${esc(tname(m.B))}</b></td><td>${esc(m.comp)}${m.src?` <span class="small" style="color:var(--sig)">↘ ${esc(t('importedFrom',{n:m.src.from||t('unknownSrc')}))}</span>`:''} <span class="muted">${esc(m.round)}</span></td><td>${t(m.env)}</td>
+    <td class="n">${a}–${b} <span class="muted small">${(m.sets||[]).map(s=>s.join('-')).join(' ')}</span></td>
+    <td class="n"><button class="btn sm sig" data-act="openMatch" data-id="${m.id}">${t('scout')}</button> <button class="btn sm" data-act="editMatch" data-id="${m.id}" ${S.canWrite?'':'disabled'}>${t('edit')}</button> <button class="btn sm danger" data-act="delMatch" data-id="${m.id}" ${S.canWrite?'':'disabled'}>${t('del')}</button></td></tr>`}
+  return h+`</tbody></table></div>`}
+function vLibrary(){const ps=Object.values(S.players).sort((a,b)=>(a.name||'').localeCompare(b.name||''));const ts=Object.values(S.teams).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const dis=S.canWrite?'':'disabled';
+  let h=`<div class="grid2" style="align-items:start"><section class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>${t('players')} (${ps.length})</h3><button class="btn pri sm" data-act="editPlayer" ${dis}>${t('addPlayer')}</button></div>`;
+  const pq=(S.pq||'').toLowerCase().trim();const pShown=pq?ps.filter(p=>[p.code,p.name,p.num,tname(p.team),histTxt(p.id)].join(' ').toLowerCase().includes(pq)):ps;
+  h+=`<input class="srch" data-act="pq" placeholder="${t('search')}: ${t('code')}, ${t('name').toLowerCase()}, ${t('team').toLowerCase()}…" value="${esc(S.pq||'')}" style="width:100%;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:40px;margin-bottom:8px">`;
+  h+=ps.length?`<div style="overflow-x:auto"><table><thead><tr><th>${t('code')}</th><th>${t('name')}</th><th class="n">${t('num')}</th><th>${t('role')}</th><th>${t('hand')}</th><th>${t('teamHist')}</th><th></th></tr></thead><tbody>${pShown.map(p=>`<tr><td style="white-space:nowrap"><b>${esc(p.code||'')}</b></td><td>${esc(p.name)}</td><td class="n">${esc(p.num)}</td><td>${p.role?t(p.role):''}</td><td>${p.hand==='L'?t('left'):t('right')}</td><td class="small">${esc(histTxt(p.id)||(tname(p.team)==='?'?'':tname(p.team)))}</td><td class="n"><button class="btn sm" data-act="editPlayer" data-id="${p.id}" ${dis}>${t('edit')}</button></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${t('noPlayers')}</div>`;
+  h+=`</section><section class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>${t('teams')} (${ts.length})</h3><button class="btn pri sm" data-act="editTeam" ${dis}>${t('addTeam')}</button></div>`;
+  h+=ts.length?`<table><thead><tr><th>${t('name')}</th><th>${t('cat')}</th><th>${t('kind')}</th><th></th></tr></thead><tbody>${ts.map(x=>`<tr><td>${esc(x.name)}</td><td>${t(x.cat||'men')}</td><td>${t(x.kind||'club')}</td><td class="n"><button class="btn sm" data-act="editTeam" data-id="${x.id}" ${dis}>${t('edit')}</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${t('noTeams')}</div>`;
+  return h+`</section></div>`}
+
+/* logger */
+function renderLog(){const el=$('#logv');if(!el)return;const m=M();if(!m){el.innerHTML='';return}const sd=SD();if(!sd){initSet()}
+  const s=SD();const sc=setScore(s);const sw=setsWon(m,S.sets);const swap=!!s.swapped;const left=swap?'B':'A',right=swap?'A':'B';
+  const tmBox=tm=>`<div class="tm ${tm===right?'B':''}" >${tm===right?'':`<span class="sw" style="background:var(--${tm})"></span>`}<span>${esc(tname(m[tm]))}</span>${S.srv===tm&&S.step!=='done'?`<span class="srv">${t('serving')}</span>`:''}${tm===right?`<span class="sw" style="background:var(--${tm})"></span>`:''}</div>`;
+  const ix=tm=>tm==='A'?0:1;
+  let h=`<div class="score">${tmBox(left)}<div><div class="pts"><span class="adj"><button data-act="adj" data-tm="${left}" data-d="1" aria-label="+1">+</button><button data-act="adj" data-tm="${left}" data-d="-1" aria-label="-1">−</button></span>
+    <span>${sc[ix(left)]}</span><small>${sw[ix(left)]}·${sw[ix(right)]}</small><span>${sc[ix(right)]}</span>
+    <span class="adj"><button data-act="adj" data-tm="${right}" data-d="1" aria-label="+1">+</button><button data-act="adj" data-tm="${right}" data-d="-1" aria-label="-1">−</button></span></div>
+    <div class="sets">${Object.keys(S.sets).map(Number).sort((a,b)=>a-b).map(n=>{const x=setScore(S.sets[n]);return`<button class="btn sm ghost" style="color:${n===S.curSet?'#fff':'#9fb0a4'};border-color:${n===S.curSet?'#fff':'#3a4a40'}" data-act="goSet" data-n="${n}">${t('set')} ${n}: ${x[0]}-${x[1]}</button>`}).join('')}</div></div>${tmBox(right)}</div>`;
+  h+=`<div class="ctl">${m.code?`<b title="${t('game')}">${esc(m.code)}</b>`:''}<span class="small muted">${t('formation')}:</span>`;
+  for(const tm of ['A','B'])h+=`<label class="small" style="display:flex;gap:4px;align-items:center"><span class="sw" style="width:10px;height:10px;border-radius:2px;background:var(--${tm});display:inline-block"></span>${esc(tname(m[tm]))}<select data-act="form" data-tm="${tm}">${FORMS.map(f=>`<option value="${f}" ${(m.form?.[tm]||'')===f?'selected':''}>${formName(f)}</option>`).join('')}</select></label>`;
+  h+=`<button class="btn sm" data-act="swap">⇄ ${t('swap')}</button><button class="btn sm" data-act="lineup">${t('lineupBtn')}</button><button class="btn sm" data-act="resetPos" title="${t('dragHint')}">↺ ${t('resetPos')}</button><span class="sp" style="flex:1"></span>
+    <span class="clock"><span class="small muted">${t('videoTime')}</span><input id="clk" value="${fmtT(clockNow())}" aria-label="${t('videoTime')}"><button class="btn sm" data-act="clock">${S.clock.run?'⏸':'▶'}</button></span>
+    ${m.video?`<a class="small" href="${esc(m.video)}" target="_blank" rel="noopener">${t('openVideo')} ↗</a>`:''}</div>`;
+  // court
+  const spots=['A','B'].map(tm=>POS.map(pos=>{const pid=lineupOf(tm)[pos];if(!pid)return'';const[x,y]=spot(m.env,tm,pos);const p=S.players[pid];const nm=(p?.name||'').split(' ').slice(-1)[0].slice(0,11);
+    const rt=swap?`transform="rotate(180 ${x} ${y})"`:'';
+    return`<g class="pl" data-tm="${tm}" data-pos="${pos}" style="cursor:grab"><g ${rt}><circle cx="${x}" cy="${y}" r="1.05" fill="var(--${tm})" stroke="#fff" stroke-width=".15" opacity=".9"/><text x="${x}" y="${y+.38}" font-size="1.05" font-weight="700" text-anchor="middle" fill="#fff" font-family="Inter">${esc(p?.num||'')}</text>
+      <text x="${x}" y="${y+2.1}" font-size=".8" text-anchor="middle" fill="#fff" font-family="Inter" paint-order="stroke" stroke="rgba(0,0,0,.45)" stroke-width=".18">${esc(nm)}</text></g></g>`}).join('')).join('');
+  const marks=[...S.r.acts,...(S.c?[S.c]:[])].map(markAct).join('');
+  const half=S.step==='srvFrom'?S.srv:['setAt','atkFrom','coverAt'].includes(S.step)?S.off:null;
+  const live=['srvFrom','land','setAt','atkFrom','coverAt'].includes(S.step)&&S.canWrite;
+  h+=`<div class="board"><div><div class="court ${live?'live':''}">${courtSVG(m.env,{swap,marks:spots+marks,half})}</div>${vRallyLog(s)}</div><aside class="panel">${vPanel(sc)}</aside></div>`;
+  el.innerHTML=h;const svg=$('#cv');if(!svg)return;let dr=null;const W=dims(m.env).W;
+  svg.addEventListener('pointerdown',ev=>{const g=ev.target.closest('.pl');const[x,y]=svgPt(svg,ev);dr={g,sx:ev.clientX,sy:ev.clientY,x,y,moved:false};if(g&&S.canWrite){try{svg.setPointerCapture(ev.pointerId)}catch(e){}}});
+  svg.addEventListener('pointermove',ev=>{if(!dr||!dr.g||!S.canWrite)return;if(Math.hypot(ev.clientX-dr.sx,ev.clientY-dr.sy)>5)dr.moved=true;
+    if(dr.moved){const[x,y]=svgPt(svg,ev);const dx=(x-dr.x)*(swap?-1:1),dy=(y-dr.y)*(swap?-1:1);dr.g.setAttribute('transform',`translate(${dx} ${dy})`);dr.g.style.cursor='grabbing'}});
+  svg.addEventListener('pointerup',ev=>{const d=dr;dr=null;if(!d)return;const[x,y]=svgPt(svg,ev);const cx=swap?-x:x,cy=swap?W-y:y;
+    if(d.g&&d.moved){movePlayer(d.g.dataset.tm,d.g.dataset.pos,cx,cy);return}if(live)courtClick(cx,cy)})}
+function chipsFor(tm,sel,act,extra=''){const ids=onCourt(tm);const lu=lineupOf(tm);const bench=(lu.bench||[]).filter(x=>!ids.includes(x));
+  return`<div class="chips">${extra}${[...ids,...bench].map(id=>`<button class="chip ${tm}" data-act="${act}" data-id="${id}" aria-pressed="${sel===id}">${esc(pname(id))}</button>`).join('')}</div>`}
+function vPanel(sc){const st=S.step;const c=S.c;const m=M();let h='';const sd=SD();
+  if(!S.canWrite)return`<div class="card muted">${t('readonly')}</div>`;
+  const over=setOver(sc);
+  if(over&&!S.r.acts.length&&!c){const sw=setsWon(m,S.sets);const need=Math.ceil((m.bestOf||5)/2);const done=Math.max(...sw)>=need;
+    h+=`<div class="card"><h3>${done?t('matchOver'):t('setOver')}</h3><p class="muted">${t('set')} ${S.curSet}: ${sc[0]}–${sc[1]}</p>${done?'':`<button class="btn sig" data-act="nextSet">${t('nextSet')} ${S.curSet+1}</button>`}</div>`}
+  const P=(a,b)=>`<div class="prompt">${a}${b?`<small>${b}</small>`:''}</div>`;
+  if(st==='srvFrom'){h+=P(t('stSrvFrom'),tname(m[S.srv])+' · '+t('stSrvFromS'));
+    h+=`<div class="grp"><span>${t('serving')}</span><div class="opts">${['A','B'].map(tm=>`<button class="opt" data-act="setSrv" data-tm="${tm}" aria-pressed="${S.srv===tm}">${esc(tname(m[tm]))}</button>`).join('')}</div></div>`}
+  if(st==='land'&&c){h+=P(t('stLand'),(c.sec?t('sec2')+' · ':c.cov?t('afterCover')+' · ':'')+t('stLandS'));
+    h+=`<div class="grp"><span>${c.k==='serve'?t('server'):c.k==='free'?t('free'):t('strikerP')}</span>${chipsFor(c.tm,c.p,'pickP')}</div>`;
+    if(c.k!=='free'){h+=`<div class="grp"><span>${t('type')}</span><div class="opts">${['jump','stand'].map((v,i)=>`<button class="opt" data-act="cst" data-v="${v}" aria-pressed="${c.st===v}"><kbd>${i+1}</kbd>${t(v)}</button>`).join('')}</div></div>`;
+      h+=`<div class="grp"><span>${t('tech')}</span><div class="opts">${TECH.map((v,i)=>`<button class="opt" data-act="cte" data-v="${v}" aria-pressed="${c.te===v}"><kbd>${i+3}</kbd>${t(v)}</button>`).join('')}</div></div>`}
+    if(c.k==='atk')h+=`<div class="grp"><div class="opts"><button class="opt" data-act="flag" data-v="air" aria-pressed="${!!c.air}"><kbd>8</kbd>${t('air')}</button><button class="opt" data-act="flag" data-v="blk" aria-pressed="${!!c.blk}"><kbd>9</kbd>${t('block')}</button></div></div>`}
+  if(st==='oc'&&c){const opp=other(c.tm);h+=P(t('stOc'),t('stOcS'));
+    h+=`<div class="oc">${OCS.map((o,i)=>`<button class="opt" data-act="oc" data-v="${o}" style="${c.sugOut&&o==='out'?'box-shadow:0 0 0 2px var(--sig)':''}"><kbd>${i+1}</kbd><span class="dot" style="background:${OCC[o]}"></span>${t(o)}</button>`).join('')}</div>`;
+    h+=`<div class="grp"><span>${t('defenderP')} <span class="muted" style="font-weight:400">· ${t('responsible')}</span></span>${chipsFor(opp,c.d,'pickD',`<button class="chip ${opp}" data-act="pickD" data-id="" aria-pressed="${!c.d}">${t('nobody')}</button>`)}</div>`}
+  if(st==='setAt'){h+=P(t('stSetAt'),t('stSetAtS'));h+=`<div class="grp"><div class="opts" style="flex-direction:column;align-items:stretch">
+    <button class="opt" data-act="cover"><kbd>1</kbd>${t('coverBtn')}</button><button class="opt" data-act="sec"><kbd>2</kbd>${t('secBtn')}</button><button class="opt" data-act="free"><kbd>3</kbd>${t('freeBall')}</button></div></div>`}
+  if(st==='coverAt'){h+=P(t('stCoverAt'),tname(m[S.off]))}
+  if(st==='coverQ'&&c){h+=P(t('stCoverQ'),tname(m[c.tm]));h+=`<div class="grp"><span>${t('cover')}</span>${chipsFor(c.tm,c.p,'pickP')}</div>`;
+    h+=`<div class="oc">${CQ.map((q,i)=>`<button class="opt" data-act="covq" data-v="${q}"><kbd>${i+1}</kbd><span class="dot" style="background:${CQC[q]}"></span>${t(q==='ok'?'ok':q==='free'?'covFree':'covErr')}</button>`).join('')}</div>`}
+  if(st==='setQ'&&c){h+=P(t('stSetQ'),`${tname(m[c.tm])} · ${r1(Math.abs(c.x))} m`);
+    h+=`<div class="grp"><span>${t('setter')}</span>${chipsFor(c.tm,c.p,'pickP')}</div>`;
+    h+=`<div class="oc">${SETQ.map((q,i)=>`<button class="opt" data-act="setq" data-v="${q}"><kbd>${i+1}</kbd><span class="dot" style="background:${SQC[q]}"></span>${t(q)}</button>`).join('')}</div>`}
+  if(st==='atkFrom'){h+=P(t('stAtkFrom'),tname(m[S.off])+' · '+(S.r.nx==='sec'?t('sec2'):S.r.nx==='cov'?t('afterCover'):t('stAtkFromS')));}
+  h+=`<div class="row"><button class="btn" data-act="undo" ${S.hist.length?'':'disabled'}>↶ ${t('undo')}</button></div>`;
+  h+=`<div class="card" style="padding:12px;display:grid;gap:8px"><span class="small muted">${t('pointTo')}…</span><label class="f">${t('reason')}<select id="why">${['netTouch','double','fourC','foot','otherR'].map(r=>`<option value="${r}">${t(r)}</option>`).join('')}</select></label>
+    <div class="row">${['A','B'].map(tm=>`<button class="btn sm" data-act="mpoint" data-tm="${tm}" style="border-color:var(--${tm})">${t('pointTo')} ${esc(tname(m[tm]))}</button>`).join('')}</div></div>`;
+  if(S.r.acts.length){h+=`<div class="chain">${S.r.acts.map(actLabel).map(x=>`<span>${x}</span>`).join('')}</div>`}
+  h+=`<p class="small muted">${t('keyHint')}</p>`;return h}
+function actLabel(a){const n=a.p?pname(a.p):'';
+  if(a.k==='serve'||a.k==='atk'||a.k==='free')return`${t(a.k==='atk'?'attack':a.k==='free'?'free':'serve')} ${esc(n)}${a.sec?' · '+t('sec2'):''}${a.te?' · '+t(a.te):''} → ${a.oc?t(a.oc):'…'}`;
+  if(a.k==='cover')return`${t('cover')} ${esc(n)} (${t(a.q==='ok'?'playable':a.q==='free'?'covFree':'covErr')})`;
+  if(a.k==='def')return`${t('defense')} ${esc(n)} (${t(a.q)})`;
+  if(a.k==='set')return`${t('setA')} ${esc(n)} · ${a.dist??''}m ${a.q?t(a.q):''}`;return''}
+function vRallyLog(sd){const rs=sd.rallies;if(!rs.length)return'';const m=M();
+  return`<div class="card log" style="padding:0;overflow-x:auto"><table><thead><tr><th class="n">#</th><th>${t('time')}</th><th class="n">${t('scoreB')}</th><th>${t('rallies')}</th><th>${t('win')}</th><th></th></tr></thead><tbody>${rs.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr>
+    <td class="n">${i+1}</td><td>${r.t!=null?(m.video&&ytLink(m.video,r.t)?`<a href="${esc(ytLink(m.video,r.t))}" target="_blank" rel="noopener">${fmtT(r.t)}</a>`:fmtT(r.t)):''}</td><td class="n">${(r.sc||[0,0]).join('–')}</td>
+    <td><div class="chain">${r.acts.map(actLabel).map(x=>`<span>${x}</span>`).join('')}${r.why&&!OCS.includes(r.why)&&!SETQ.includes(r.why)?`<span>${t(r.why)}</span>`:''}</div></td>
+    <td><b style="color:var(--${r.win})">${esc(tname(m[r.win]))}</b></td><td class="n"><button class="btn sm danger" data-act="delRally" data-i="${i}" aria-label="${t('delRally')}">✕</button></td></tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- reports ---------- */
+function flatActs(){const out=[];for(const sd of S.repSets||[]){const m=S.matches[sd.matchId];if(!m)continue;
+  (sd.rallies||[]).forEach((r,ri)=>(r.acts||[]).forEach((a,ai)=>out.push({a,r,m,n:sd.n,ri,prev:r.acts[ai-1]||null})))}return out}
+function orient(a,m,x,y){const H=dims(m.env).L/2;let X=x*25/H,Y=y;if(a.tm==='B'){X=-X;Y=20-Y}return[r1(X),r1(Y)]}
+function sit(r,tm){const sc=r.sc||[0,0];const me=tm==='A'?sc[0]:sc[1],op=tm==='A'?sc[1]:sc[0];return{me,op}}
+function incomingRows(){const out=[];for(const x of flatActs()){const a=x.a;if(!['serve','atk','free'].includes(a.k)||a.lx==null||!a.oc||a.oc==='out'||a.oc==='net')continue;
+  out.push({...x,a:{k:'def',tm:other(a.tm),p:a.d||null,x:a.lx,y:a.ly,q:a.oc,inc:a.k,te:a.te,st:a.st},prev:a})}return out}
+function repFilter(){const R=S.rep,f=R.f;const team=R.scope==='team';return(team&&R.k==='def'?incomingRows():flatActs()).filter(({a,r,m,n,prev})=>{
+  if(team){if(!R.tid||m[a.tm]!==R.tid)return false}else if(a.p!==R.pid)return false;
+  if(R.k==='def'){const inc=a.inc||prev?.k;if(f.inc==='serve'&&inc!=='serve')return false;if(f.inc==='attack'&&inc!=='atk'&&inc!=='free')return false;if(f.ite&&(a.te||prev?.te)!==f.ite)return false;if(f.ownf&&(r.form?.[a.tm]||'')!==f.ownf)return false}
+  if(R.k==='serve'&&a.k!=='serve')return false;if(R.k==='atk'&&a.k!=='atk'&&a.k!=='free')return false;if(R.k==='def'&&a.k!=='def')return false;if(R.k==='set'&&a.k!=='set')return false;if(R.k==='cover'&&a.k!=='cover')return false;
+  const opp=other(a.tm);
+  if(f.game&&m.id!==f.game)return false;if(f.src==='own'&&m.src)return false;if(f.src==='imp'&&!m.src)return false;if(f.pteam&&m[a.tm]!==f.pteam)return false;
+  if(f.from&&(m.date||'')<f.from)return false;if(f.to&&(m.date||'')>f.to)return false;
+  if(f.opp&&m[opp]!==f.opp)return false;if(f.comp&&m.comp!==f.comp)return false;if(f.env&&m.env!==f.env)return false;
+  if(f.form&&(r.form?.[opp]||'')!==f.form)return false;if(f.setn&&String(n)!==f.setn)return false;
+  if(f.sit){const{me,op}=sit(r,a.tm);if(f.sit==='tied'&&me!==op)return false;if(f.sit==='leading'&&!(me>op))return false;if(f.sit==='trailing'&&!(me<op))return false;if(f.sit==='tight'&&!(me>=8&&op>=8))return false}
+  if(f.st&&(a.k==='serve'||a.k==='atk')&&a.st!==f.st)return false;if(f.te&&a.te!==f.te)return false;
+  if((f.sty||f.sd)&&R.k==='atk'){const ps=prev&&prev.k==='set'?prev:null;if(!ps)return false;if(f.sty&&ps.ty!==f.sty)return false;
+    if(f.sd){const d=ps.dist??Math.abs(ps.x);if(f.sd==='close'&&d>2)return false;if(f.sd==='medium'&&(d<=2||d>4))return false;if(f.sd==='far'&&d<=4)return false}}
+  if(R.k==='set'&&f.sty&&a.ty!==f.sty)return false;
+  return true})}
+const pct=(a,b)=>b?Math.round(a*100/b)+'%':'–';
+function vReports(){const R=S.rep,f=R.f;const ps=Object.values(S.players).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const comps=[...new Set(Object.values(S.matches).map(m=>m.comp).filter(Boolean))].sort();const ts=Object.values(S.teams).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const sel=(k,opts,lab)=>`<label class="f">${lab}<select data-act="rf" data-k="${k}"><option value="">${t('any')}</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(f[k]??'')===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  let h=`<div class="rep"><aside class="card filters"><h3>${t('reports')}</h3>
+   <div class="grp"><span>${t('scopeLbl')}</span><div class="opts">${[['player','byPlayerOpt'],['team','byTeamOpt']].map(([v,l])=>`<button class="opt" data-act="rscope" data-v="${v}" aria-pressed="${(R.scope||'player')===v}">${t(l)}</button>`).join('')}</div></div>
+   ${sel('game',Object.values(S.matches).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(m=>[m.id,`${m.code||''} · ${m.date||''} · ${tname(m.A)} – ${tname(m.B)}`]),t('game'))}
+   ${R.scope==='team'?`<label class="f">${t('teamSel')}<select data-act="rtid"><option value="">—</option>${ts.filter(x=>Object.values(S.matches).some(m=>m.A===x.id||m.B===x.id)).map(x=>`<option value="${x.id}" ${R.tid===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
+   <label class="f" style="${R.scope==='team'?'display:none':''}">${t('player')}<select data-act="rp"><option value="">—</option>${(()=>{const po=p=>`<option value="${p.id}" ${R.pid===p.id?'selected':''}>${esc(p.code||'')} · ${esc(pname(p.id))}${p.team?' · '+esc(tname(p.team)):''}</option>`;
+     const gm=f.game&&S.matches[f.game];if(!gm)return ps.map(po).join('');const ids=new Set([...rosterIds(gm,'A'),...rosterIds(gm,'B')]);
+     return`<optgroup label="${esc(t('inGame'))}">${ps.filter(p=>ids.has(p.id)).map(po).join('')}</optgroup><optgroup label="${esc(t('allPlayers'))}">${ps.filter(p=>!ids.has(p.id)).map(po).join('')}</optgroup>`})()}</select></label>
+   ${R.scope!=='team'&&R.pid&&teamHist(R.pid).length>1?sel('pteam',teamHist(R.pid).map(x=>[x.team,tname(x.team)]),t('playedFor')):''}
+   <div class="grp"><span>${t('action')}</span><div class="opts">${[['serve','serve'],['atk','attack'],['def','defense'],['set','setA'],['cover','cover']].map(([k,l])=>`<button class="opt" data-act="rk" data-v="${k}" aria-pressed="${R.k===k}">${t(l)}</button>`).join('')}</div></div>
+   <div class="grid2"><label class="f">${t('from')}<input type="date" data-act="rf" data-k="from" value="${esc(f.from||'')}"></label><label class="f">${t('to')}<input type="date" data-act="rf" data-k="to" value="${esc(f.to||'')}"></label></div>
+   ${sel('opp',ts.map(x=>[x.id,x.name]),t('opp'))}${sel('comp',comps.map(c=>[c,c]),t('comp'))}${sel('env',[['outdoor',t('outdoor')],['indoor',t('indoor')]],t('env'))}
+   ${sel('form',FORMS.filter(Boolean).map(x=>[x,formName(x)]),t('oppForm'))}${sel('sit',[['tied',t('tied')],['leading',t('leading')],['trailing',t('trailing')],['tight',t('tight')]],t('situation'))}
+   ${Object.values(S.matches).some(m=>m.src)?sel('src',[['own',t('ownData')],['imp',t('imported')]],t('source')):''}
+   ${sel('setn',[1,2,3,4,5,6,7].map(n=>[n,n]),t('setNo'))}
+   ${R.k==='def'?sel('inc',[['serve',t('fromServe')],['attack',t('fromAtk')]],t('incoming'))+sel('ite',TECH.map(x=>[x,t(x)]),t('incTech'))+sel('ownf',FORMS.filter(Boolean).map(x=>[x,formName(x)]),t('ownForm')):''}
+   ${R.k==='serve'||R.k==='atk'?sel('st',[['jump',t('jump')],['stand',t('stand')]],t('type'))+sel('te',TECH.map(x=>[x,t(x)]),t('tech')):''}
+   ${R.k==='atk'||R.k==='set'?sel('sty',[['direct',t('direct')],['bounce',t('bounce')]],t('setType')):''}${R.k==='atk'?sel('sd',[['close',t('dClose')],['medium',t('dMed')],['far',t('dFar')]],t('dist')):''}
+   <div class="row"><button class="btn sm" data-act="rclear">✕ ${t('any')}</button><button class="btn sm" data-act="rrefresh">⟳ ${t('refresh')}</button></div>
+   <div class="row"><button class="btn sm" data-act="csv">${t('exportCsv')}</button><button class="btn sm" data-act="json">${t('exportJson')}</button></div></aside><section id="repMain"></section></div>`;
+  return h}
+function afterReports(){if(S.repSets==null){$('#repMain').innerHTML=`<div class="card empty">Loading…</div>`;loadAllSets().then(()=>{if(S.view==='reports')drawReport()});return}drawReport()}
+function drawReport(){const el=$('#repMain');if(!el)return;const R=S.rep;
+  const team=R.scope==='team';if(team&&!R.tid){el.innerHTML=`<div class="card empty">${t('chooseTeam')}</div>`;return}if(!team&&!R.pid){el.innerHTML=`<div class="card empty">${t('choosePlayer')}</div>`;return}
+  const rows=repFilter();const mids=new Set(rows.map(x=>x.m.id));
+  let h=`<div class="card" style="display:grid;gap:14px"><div class="row" style="justify-content:space-between"><div><h2>${team?esc(tname(R.tid)):esc(pname(R.pid))+` <span class="muted" style="font-size:20px">${esc(pcode(R.pid))}</span>`}</h2>${team&&R.k==='def'?`<div class="small muted" style="max-width:640px">${t('teamDefHint')}</div>`:''}${!team&&histTxt(R.pid)?`<div class="small muted">${t('teamHist')}: ${esc(histTxt(R.pid))}</div>`:''}<span class="muted">${t(R.k==='atk'?'attack':R.k==='def'?'defense':R.k==='set'?'setA':R.k==='cover'?'cover':'serve')} · ${rows.length} · ${t('inMatches',{m:mids.size})}</span></div>
+   <div class="row"><div class="opts">${['dots','zones'].map(v=>`<button class="opt" data-act="rmode" data-v="${v}" aria-pressed="${R.mode===v}">${t(v)}</button>`).join('')}</div>${R.k==='serve'||R.k==='atk'?`<label class="small row" style="gap:6px"><input type="checkbox" data-act="rorig" ${R.orig?'checked':''}>${t('origins')}</label>`:''}</div></div>`;
+  if(!rows.length){el.innerHTML=h+`<div class="empty">${t('noData')}</div></div>`;return}
+  h+=kpis(rows)+`<div class="court">${heat(rows)}</div>`+legend()+breakdown(rows)+matchList(rows)+`</div>`;el.innerHTML=h}
+function count(rows,key){const c={};for(const x of rows){const v=key(x);c[v]=(c[v]||0)+1}return c}
+function kpis(rows){const k=S.rep.k,n=rows.length;const K=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;let h='<div class="kpis">';
+  if(k==='serve'||k==='atk'){const c=count(rows,x=>x.a.oc);const win=(c.point||0)+(c.deferr||0);
+    h+=K(n,t('total'))+(k==='serve'?K(pct(rows.filter(x=>x.a.st==='jump').length,n),t('jump')):'')+K(pct(win,n),k==='serve'?t('svcPts'):t('winners'))+K(pct(c.point||0,n),t('point'))+K(pct(c.deferr||0,n),t('forced'))+K(pct(c.saved||0,n),t('pressure'))+K(pct((c.good||0)+(c.easy||0),n),t('neutral'))+K(pct((c.out||0)+(c.net||0),n),t('errors'))}
+  if(k==='def'){const c=count(rows,x=>x.a.q);h+=K(n,t('total'))+K(pct(c.good||0,n),t('goodPass'))+K(pct(c.easy||0,n),t('easyDef'))+K(pct(c.saved||0,n),t('savedD'))+K(pct(c.spill||0,n),t('spill'))+K(pct(c.deferr||0,n),t('defErr'))+K(c.point||0,t('concede'))}
+  if(k==='set'){const c=count(rows,x=>x.a.q);const d=rows.map(x=>x.a.dist??Math.abs(x.a.x));h+=K(n,t('total'))+K(pct(rows.filter(x=>x.a.ty==='direct').length,n),t('directPct'))+K(pct((c.goodH||0)+(c.goodD||0),n),t('goodQ'))+K((d.reduce((a,b)=>a+b,0)/n).toFixed(1)+' m',t('avgDist'))+K(c.setErr||0,t('setErr'))}
+  if(k==='cover'){const c=count(rows,x=>x.a.q);h+=K(n,t('total'))+K(pct(c.ok||0,n),t('playable'))+K(pct(c.free||0,n),t('covFree'))+K(pct(c.err||0,n),t('covErr'))}
+  return h+'</div>'}
+function heat(rows){const R=S.rep,k=R.k;let marks='';const H=25,W=20;
+  if(R.mode==='dots'){for(const{a,m}of rows){
+    if(k==='serve'||k==='atk'){const[ox,oy]=orient(a,m,a.x,a.y);if(a.lx==null)continue;const[lx,ly]=orient(a,m,a.lx,a.ly);
+      if(R.orig)marks+=`<line x1="${ox}" y1="${oy}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-width=".06" opacity=".45"/><circle cx="${ox}" cy="${oy}" r=".3" fill="none" stroke="#fff" stroke-width=".1"/>`;
+      marks+=`<circle cx="${lx}" cy="${ly}" r=".5" fill="${OCC[a.oc]||'#fff'}" stroke="#fff" stroke-width=".1" opacity=".92"/>`}
+    else if(k==='def'||k==='cover'){const[x,y]=orient(a,m,a.x,a.y);marks+=`<circle cx="${x}" cy="${y}" r=".5" fill="${(k==='cover'?CQC:OCC)[a.q]||'#fff'}" stroke="#fff" stroke-width=".1" opacity=".92"/>`}
+    else{const[x,y]=orient(a,m,a.x,a.y);marks+=a.ty==='direct'?`<circle cx="${x}" cy="${y}" r=".5" fill="${SQC[a.q]}" stroke="#fff" stroke-width=".1"/>`:`<rect x="${x-.42}" y="${y-.42}" width=".84" height=".84" transform="rotate(45 ${x} ${y})" fill="${SQC[a.q]}" stroke="#fff" stroke-width=".1"/>`}}}
+  else{const own=(k==='def'||k==='set'||k==='cover');const cells={};let outN=0,tot=0;
+    for(const{a,m}of rows){let px,py;if(own){[px,py]=orient(a,m,a.x,a.y);px=-px}else{if(a.lx==null)continue;[px,py]=orient(a,m,a.lx,a.ly)}
+      tot++;if(px<0||px>H||py<0||py>W){outN++;continue}const i=Math.min(2,Math.floor(px/(H/3))),j=Math.min(2,Math.floor(py/(W/3)));const key=i+'_'+j;
+      const c=cells[key]||(cells[key]={n:0,good:0,bad:0});c.n++;const o=k==='def'?a.q:k==='set'?a.q:a.oc;
+      if(k==='def'){if(o==='good'||o==='easy')c.good++;if(o==='deferr'||o==='point')c.bad++}else if(k==='cover'){if(o==='ok')c.good++;if(o==='err')c.bad++}else if(k==='set'){if(o==='goodH'||o==='goodD')c.good++;if(o==='setErr')c.bad++}else{if(o==='point'||o==='deferr')c.good++;if(o==='out'||o==='net')c.bad++}}
+    const max=Math.max(1,...Object.values(cells).map(c=>c.n));
+    for(let i=0;i<3;i++)for(let j=0;j<3;j++){const c=cells[i+'_'+j]||{n:0,good:0,bad:0};let x=i*H/3;if(own)x=-(i+1)*H/3;const y=j*W/3;
+      marks+=`<rect x="${x}" y="${y}" width="${H/3}" height="${W/3}" fill="#ff6b2c" opacity="${(c.n/max*.7).toFixed(2)}" stroke="#fff" stroke-width=".05"/>`;
+      const cx=x+H/6,cy=y+W/6;const lab1=k==='def'?t('defErr'):k==='set'?t('goodQ'):k==='cover'?t('playable'):t('winners');
+      if(c.n)marks+=`<text x="${cx}" y="${cy-.4}" text-anchor="middle" font-size="1.5" font-weight="700" fill="#fff" font-family="Inter">${c.n}</text><text x="${cx}" y="${cy+1.3}" text-anchor="middle" font-size=".85" fill="#fff" font-family="Inter">${pct(k==='def'?c.bad:c.good,c.n)} ${esc(lab1.toLowerCase())}</text>`}
+    if(outN&&!own)marks+=`<text x="${H+.5}" y="-1.2" font-size="1" fill="var(--ink)" font-family="Inter">${t('out')}/${t('net').split(' ')[0]}: ${outN} (${pct(outN,tot)})</text>`}
+  return courtSVG('outdoor',{marks,id:'hm'})}
+function legend(){const k=S.rep.k;if(k==='cover')return`<div class="legend"><span class="muted">${t('legendCover')}:</span>${CQ.map(q=>`<span><i style="background:${CQC[q]}"></i>${t(q==='ok'?'playable':q==='free'?'covFree':'covErr')}</span>`).join('')}</div>`;if(k==='set')return`<div class="legend"><span class="muted">${t('legendSet')}:</span>${[['goodH','goodD'],['lowH','poorD'],['setErr']].map(g=>`<span><i style="background:${SQC[g[0]]}"></i>${g.map(x=>t(x)).join(' / ')}</span>`).join('')}<span>● ${t('direct')} ◆ ${t('bounce')}</span></div>`;
+  return`<div class="legend"><span class="muted">${k==='def'?t('legendDef'):t('legendAtk')}:</span>${OCS.map(o=>`<span><i style="background:${OCC[o]}"></i>${t(o)}</span>`).join('')}</div>`}
+function defBreak(rows){const team=S.rep.scope==='team';const tb=(title,keyFn,lab)=>{const g={};for(const x of rows){const v=keyFn(x);(g[v]||(g[v]=[])).push(x)}
+    let h=`<div><h3 style="margin-bottom:6px">${title}</h3><table><thead><tr><th></th><th class="n">n</th><th class="n">${t('goodPass')}+${t('easyDef').toLowerCase()}</th><th class="n">${t('problems')}</th><th class="n">${t('defErr')}</th><th style="width:34%"></th></tr></thead><tbody>`;
+    for(const[v,l]of Object.entries(g).sort((a,b)=>b[1].length-a[1].length)){const n=l.length;const c=q=>l.filter(x=>x.a.q===q).length;const gd=c('good')+c('easy'),pb=c('saved')+c('spill'),er=c('deferr')+c('point');
+      h+=`<tr><td style="white-space:nowrap">${esc(lab(v))}</td><td class="n">${n}</td><td class="n">${pct(gd,n)}</td><td class="n">${pct(pb,n)}</td><td class="n">${pct(er,n)}</td><td><div class="bar"><i style="width:${gd*100/n}%;background:${OCC.good}"></i><i style="width:${pb*100/n}%;background:${OCC.saved}"></i><i style="width:${er*100/n}%;background:${OCC.point}"></i></div></td></tr>`}
+    return h+'</tbody></table></div>'};
+  const zk=x=>{const[X,Y]=oT(x.a.tm,x.m,x.a.x,x.a.y);const z=zoneOf(X,Y,true);return z||''};
+  let h=`<div class="grid2">`;
+  if(team)h+=tb(t('byDefender'),x=>x.a.p||'',v=>v?pname(v):t('nobody')+' ('+t('cleanPts').toLowerCase()+')');
+  h+=tb(t('byIncoming'),x=>{const k=x.a.inc||x.prev?.k;return k==='serve'?'serve':'attack'},v=>v==='serve'?t('fromServe'):t('fromAtk'));
+  h+=tb(t('incTech'),x=>x.a.te||x.prev?.te||'',v=>v?t(v):t('unknown'));
+  h+=tb(t('byZoneD'),zk,v=>v?t(v.split('|')[0])+' · '+t(v.split('|')[1]):'–');
+  h+=tb(t('byOwnForm'),x=>x.r.form?.[x.a.tm]||'',v=>formName(v));
+  h+=tb(t('situation'),x=>{const q=sit(x.r,x.a.tm);return q.me>=8&&q.op>=8?'tight':q.me>q.op?'leading':q.me<q.op?'trailing':'tied'},v=>t(v));
+  return h+'</div>'}
+function breakdown(rows){const k=S.rep.k;if(k==='def')return defBreak(rows);if(k!=='serve'&&k!=='atk')return'';const tb=(title,keyFn,keys,lab)=>{let h=`<div><h3 style="margin-bottom:6px">${title}</h3><table><thead><tr><th></th><th class="n">n</th><th class="n">${t('winners')}</th><th class="n">${t('errors')}</th><th style="width:40%"></th></tr></thead><tbody>`;
+    for(const v of keys){const g=rows.filter(x=>keyFn(x)===v);if(!g.length)continue;const w=g.filter(x=>x.a.oc==='point'||x.a.oc==='deferr').length,e=g.filter(x=>x.a.oc==='out'||x.a.oc==='net').length;
+      h+=`<tr><td>${esc(lab(v))}</td><td class="n">${g.length}</td><td class="n">${pct(w,g.length)}</td><td class="n">${pct(e,g.length)}</td><td><div class="bar"><i style="width:${w*100/g.length}%;background:${OCC.point}"></i><i style="width:${(g.length-w-e)*100/g.length}%;background:${OCC.good}"></i><i style="width:${e*100/g.length}%;background:${OCC.out}"></i></div></td></tr>`}
+    return h+'</tbody></table></div>'};
+  let h=`<div class="grid2">`;if(S.rep.scope==='team'){const ids=[...new Set(rows.map(x=>x.a.p||''))];h+=tb(t('byPlayerT'),x=>x.a.p||'',ids,v=>v?pname(v):t('unknown'))}
+  h+=tb(t('byTech'),x=>x.a.te||'',[...TECH,''],v=>v?t(v):t('unknown'));
+  if(k==='atk'){const sk=x=>{if(x.a.sec)return'sec';if(x.prev&&x.prev.k==='cover')return'cov';const p=x.prev&&x.prev.k==='set'?x.prev:null;if(!p)return'nos';const d=p.dist??Math.abs(p.x);return(p.ty||'bounce')+'|'+(d<=2?'close':d<=4?'medium':'far')};
+    const keys=[];for(const ty of['direct','bounce'])for(const d of['close','medium','far'])keys.push(ty+'|'+d);keys.push('sec','cov','nos');
+    h+=tb(t('bySet'),sk,keys,v=>v==='nos'?t('free'):v==='sec'?t('sec2'):v==='cov'?t('afterCover'):t(v.split('|')[0])+' · '+t({close:'dClose',medium:'dMed',far:'dFar'}[v.split('|')[1]]))}
+  else h+=tb(t('type'),x=>x.a.st||'',['jump','stand',''],v=>v?t(v):t('unknown'));
+  return h+'</div>'}
+function matchList(rows){const by={};for(const x of rows){(by[x.m.id]||(by[x.m.id]={m:x.m,n:0})).n++}
+  return`<details><summary class="muted">${t('matchesIn')} (${Object.keys(by).length})</summary><table><tbody>${Object.values(by).sort((a,b)=>(b.m.date||'').localeCompare(a.m.date||'')).map(({m,n})=>`<tr><td><b>${esc(m.code||'')}</b></td><td>${esc(m.date)}</td><td>${esc(tname(m.A))} – ${esc(tname(m.B))}</td><td>${esc(m.comp)}</td><td class="n">${n}</td></tr>`).join('')}</tbody></table></details>`}
+
+/* ---------- export ---------- */
+function csvRows(rows){const head=['game_id','player_id','defender_id','date','competition','round','team_A','team_B','env','set','rally','video_s','score_A','score_B','team','opponent','player','action','x','y','land_x','land_y','type','technique','outcome','set_type','set_quality','set_dist_m','defender','opp_formation','air','block','rally_winner'];
+  const q=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};const out=[head.join(',')];
+  for(const{a,r,m,n,ri}of rows){const opp=other(a.tm);out.push([m.code||'',a.p?pcode(a.p):'',a.d?pcode(a.d):'',m.date,m.comp,m.round,tname(m.A),tname(m.B),m.env,n,ri+1,r.t,(r.sc||[])[0],(r.sc||[])[1],tname(m[a.tm]),tname(m[opp]),a.p?pname(a.p):'',a.k,a.x,a.y,a.lx,a.ly,a.st,a.te,a.oc||a.q,a.ty,a.k==='set'?a.q:'',a.dist,a.d?pname(a.d):'',r.form?.[opp]||'',a.air?1:'',a.blk?1:'',tname(m[r.win])].map(q).join(','))}
+  return out.join('\n')}
+/* ---------- game plan ---------- */
+const MIN=5;
+const oT=(side,m,x,y)=>{const H=dims(m.env).L/2;let X=x*25/H,Y=y;if(side==='B'){X=-X;Y=20-Y}return[r1(X),r1(Y)]};
+function zoneOf(X,Y,own){const H=25,W=20;const d=own?-X:X;if(d<0||d>H||Y<0||Y>W)return null;const dep=d<H/3?'zShort':d<2*H/3?'zMid':'zDeep';
+  const wid=own?(Y<W/3?'zLeft':Y>2*W/3?'zRight':'zCenter'):(Y>2*W/3?'zLeft':Y<W/3?'zRight':'zCenter');return dep+'|'+wid}
+const zName=(z,own)=>z?t(own?'zTheir':'zYour',{z:t(z.split('|')[0])+' '+t(z.split('|')[1])}):'–';
+const grp=(arr,fn)=>{const o={};for(const x of arr){const k=fn(x);if(k==null)continue;(o[k]||(o[k]=[])).push(x)}return o};
+const cnt=(arr,fn)=>arr.filter(fn).length;const P100=(a,b)=>b?Math.round(a*100/b):0;
+const top=(o)=>{let b=null,n=0;for(const k in o)if(o[k].length>n){n=o[k].length;b=k}return b};
+function planRows(){const P=S.plan,f=P.f;const out=[];for(const x of flatActs()){const m=x.m;if(m.A!==P.team&&m.B!==P.team)continue;
+  if(f.from&&(m.date||'')<f.from)continue;if(f.to&&(m.date||'')>f.to)continue;if(f.comp&&m.comp!==f.comp)continue;if(f.env&&m.env!==f.env)continue;
+  if(f.src==='own'&&m.src)continue;if(f.src==='imp'&&!m.src)continue;out.push({...x,side:m.A===P.team?'A':'B'})}return out}
+function planCalc(rows){const C={};const mine=rows.filter(x=>x.a.tm===x.side),vs=rows.filter(x=>x.a.tm!==x.side);
+  const ral=new Map();for(const x of rows)ral.set(x.m.id+'|'+x.n+'|'+x.ri,x);C.games=new Set(rows.map(x=>x.m.id)).size;C.rallies=ral.size;
+  let won=0,pS=0,pA=0,pE=0;for(const x of ral.values()){const r=x.r;if(r.win!==x.side)continue;won++;const last=[...(r.acts||[])].reverse().find(a=>a.k==='serve'||a.k==='atk'||a.k==='free');
+    if(last&&last.tm===x.side&&(last.oc==='point'||last.oc==='deferr')){if(last.k==='serve')pS++;else pA++}else pE++}
+  Object.assign(C,{won,pS,pA,pE});
+  const land=x=>x.a.lx==null?null:oT(x.side,x.m,x.a.lx,x.a.ly);
+  // servers
+  const sv=mine.filter(x=>x.a.k==='serve');C.sv=sv;
+  C.servers=Object.entries(grp(sv,x=>x.a.p)).map(([p,l])=>{const z=grp(l,x=>{const L=land(x);return L?zoneOf(L[0],L[1],false):null});
+    return{p,n:l.length,jump:P100(cnt(l,x=>x.a.st==='jump'),l.length),sp:P100(cnt(l,x=>x.a.oc==='point'||x.a.oc==='deferr'),l.length),pr:P100(cnt(l,x=>x.a.oc==='saved'||x.a.oc==='spill'),l.length),er:P100(cnt(l,x=>x.a.oc==='out'||x.a.oc==='net'),l.length),z:top(z)}}).sort((a,b)=>b.n-a.n);
+  // strikers
+  const at=mine.filter(x=>x.a.k==='atk'||x.a.k==='free');C.at=at;const tight=at.filter(x=>{const q=sit(x.r,x.side);return q.me>=8&&q.op>=8});
+  C.strikers=Object.entries(grp(at,x=>x.a.p)).map(([p,l])=>{const W=x=>x.a.oc==='point'||x.a.oc==='deferr';const ps=x=>x.prev&&x.prev.k==='set'?x.prev:null;
+    const dl=l.filter(x=>ps(x)?.ty==='direct'),bl=l.filter(x=>ps(x)?.ty==='bounce');
+    const dir=l.map(x=>{if(x.a.lx==null)return null;const o=oT(x.side,x.m,x.a.x,x.a.y),L=land(x);const dy=Math.abs(L[1]-o[1]);return dy<5?'line':dy>9?'cross':'mid'}).filter(Boolean);
+    const z=grp(l,x=>{const L=land(x);return L?zoneOf(L[0],L[1],false):null});const tl=tight.filter(x=>x.a.p===p);
+    return{p,n:l.length,w:P100(cnt(l,W),l.length),e:P100(cnt(l,x=>x.a.oc==='out'||x.a.oc==='net'),l.length),dn:dl.length,dw:dl.length?P100(cnt(dl,W),dl.length):null,bn:bl.length,bw:bl.length?P100(cnt(bl,W),bl.length):null,
+      cr:P100(dir.filter(d=>d==='cross').length,dir.length),li:P100(dir.filter(d=>d==='line').length,dir.length),ts:P100(tl.length,tight.length),tn:tl.length,tw:P100(cnt(tl,W),tl.length),z:top(z),tz:top(grp(tl,x=>{const L=land(x);return L?zoneOf(L[0],L[1],false):null}))}}).sort((a,b)=>b.n-a.n);
+  C.tightN=tight.length;
+  // balls arriving on their half
+  const inc=vs.filter(x=>(x.a.k==='serve'||x.a.k==='atk'||x.a.k==='free')&&x.a.lx!=null).map(x=>{const L=land(x);return{...x,z:zoneOf(L[0],L[1],true),L,weak:['point','deferr','saved','spill'].includes(x.a.oc)}}).filter(x=>x.z);
+  C.inc=inc;C.incZones=grp(inc,x=>x.z);C.srvIn=inc.filter(x=>x.a.k==='serve');
+  const df=mine.filter(x=>x.a.k==='def'&&x.a.p);C.defenders=Object.entries(grp(df,x=>x.a.p)).map(([p,l])=>({p,n:l.length,g:P100(cnt(l,x=>x.a.q==='good'),l.length),ez:P100(cnt(l,x=>x.a.q==='easy'),l.length),sv:P100(cnt(l,x=>x.a.q==='saved'),l.length),sp:P100(cnt(l,x=>x.a.q==='spill'),l.length),er:P100(cnt(l,x=>x.a.q==='deferr'||x.a.q==='point'),l.length),bad:P100(cnt(l,x=>['deferr','point','spill','saved'].includes(x.a.q)),l.length)})).sort((a,b)=>b.n-a.n);
+  const st=mine.filter(x=>x.a.k==='set'&&x.a.p);C.setters=Object.entries(grp(st,x=>x.a.p)).map(([p,l])=>({p,n:l.length,d:P100(cnt(l,x=>x.a.ty==='direct'),l.length),dist:(l.reduce((s,x)=>s+(x.a.dist??Math.abs(x.a.x)),0)/l.length).toFixed(1),low:P100(cnt(l,x=>['lowH','tooLow','poorD'].includes(x.a.q)),l.length),er:P100(cnt(l,x=>x.a.q==='setErr'),l.length)})).sort((a,b)=>b.n-a.n);
+  const rl=[...ral.values()];C.forms=Object.entries(grp(rl,x=>x.r.form?.[x.side]||'')).map(([f,l])=>({f,n:l.length,p:P100(l.length,rl.length),w:P100(cnt(l,x=>x.r.win===x.side),l.length)})).sort((a,b)=>b.n-a.n);
+  const trail=rl.filter(x=>{const q=sit(x.r,x.side);return q.me<q.op});C.trailForm=Object.entries(grp(trail,x=>x.r.form?.[x.side]||'')).map(([f,l])=>({f,n:l.length,p:P100(l.length,trail.length)})).sort((a,b)=>b.n-a.n);
+  // keys
+  const K=[];
+  {const tot=C.srvIn.length,wk=cnt(C.srvIn,x=>x.weak);const zs=Object.entries(grp(C.srvIn,x=>x.z)).filter(([,l])=>l.length>=MIN).map(([z,l])=>({z,n:l.length,p:P100(cnt(l,x=>x.weak),l.length)})).sort((a,b)=>(b.p-P100(wk,tot))*Math.sqrt(b.n)-(a.p-P100(wk,tot))*Math.sqrt(a.n));
+    if(zs.length&&tot>=MIN&&zs[0].p>P100(wk,tot))K.push(t('kServeZone',{z:zName(zs[0].z,true),p:zs[0].p,n:zs[0].n,o:P100(wk,tot)}))}
+  {const d=C.defenders.filter(x=>x.n>=MIN).sort((a,b)=>b.bad*Math.sqrt(b.n)-a.bad*Math.sqrt(a.n))[0];if(d&&d.bad>=25)K.push(t('kWeakDef',{name:pname(d.p),p:d.bad,n:d.n}))}
+  {const s=C.servers.filter(x=>x.n>=MIN).sort((a,b)=>b.sp-a.sp)[0];if(s&&s.sp>0)K.push(t('kServer',{name:pname(s.p),p:s.sp,n:s.n,z:zName(s.z,false)}))}
+  {const s=C.strikers.filter(x=>x.tn>=3).sort((a,b)=>b.tn-a.tn)[0];if(s&&C.tightN>=MIN)K.push(t('kTight',{name:pname(s.p),s:s.ts,w:s.tw,z:zName(s.tz,false)}))}
+  {const W=x=>x.a.oc==='point'||x.a.oc==='deferr';const ps=x=>x.prev&&x.prev.k==='set'?x.prev:null;const dl=at.filter(x=>ps(x)?.ty==='direct'),bf=at.filter(x=>ps(x)?.ty==='bounce'&&(ps(x).dist??Math.abs(ps(x).x))>4);
+    if(dl.length>=MIN&&bf.length>=MIN){const a=P100(cnt(dl,W),dl.length),b=P100(cnt(bf,W),bf.length);if(a-b>=15)K.push(t('kSetDep',{a,b}))}}
+  {const e=C.strikers.filter(x=>x.n>=MIN&&x.e>=25).sort((a,b)=>b.e-a.e)[0];if(e)K.push(t('kErrStriker',{name:pname(e.p),e:e.e,n:e.n}))}
+  {const f=C.forms.filter(x=>x.f)[0];if(f&&f.n>=MIN){let k=t('kForm',{f:formName(f.f),p:f.p});const tf=C.trailForm.filter(x=>x.f)[0];if(tf&&tf.f!==f.f&&tf.n>=MIN&&tf.p>=40)k+=' '+t('kFormTrail',{f:formName(tf.f),p:tf.p});K.push(k)}}
+  C.keys=K.slice(0,5);return C}
+function planMap(list,kind,sel,side0){let marks='';
+  if(kind==='zones'){const zs=grp(list,x=>x.z);const max=Math.max(1,...Object.values(zs).map(l=>l.length));const H=25,W=20;
+    for(const[di,dep]of['zShort','zMid','zDeep'].entries())for(const[wi,wid]of['zLeft','zCenter','zRight'].entries()){const l=zs[dep+'|'+wid]||[];const x=-(di+1)*H/3,y=wi*W/3;const wp=P100(cnt(l,q=>q.weak),l.length);
+      marks+=`<rect x="${x}" y="${y}" width="${H/3}" height="${W/3}" fill="#ff6b2c" opacity="${(l.length/max*.7).toFixed(2)}" stroke="#fff" stroke-width=".05"/>`;
+      if(l.length)marks+=`<text x="${x+H/6}" y="${y+W/6-.3}" text-anchor="middle" font-size="1.5" font-weight="700" fill="#fff" font-family="Inter">${wp}%</text><text x="${x+H/6}" y="${y+W/6+1.3}" text-anchor="middle" font-size=".85" fill="#fff" font-family="Inter">${l.length} · ${esc(t('weakFirst').toLowerCase())}</text>`}}
+  else{for(const x of list){if(sel&&x.a.p!==sel)continue;if(x.a.lx==null)continue;const o=oT(x.side,x.m,x.a.x,x.a.y),L=oT(x.side,x.m,x.a.lx,x.a.ly);
+    marks+=`<line x1="${o[0]}" y1="${o[1]}" x2="${L[0]}" y2="${L[1]}" stroke="#fff" stroke-width=".06" opacity=".35"/><circle cx="${L[0]}" cy="${L[1]}" r=".5" fill="${OCC[x.a.oc]||'#fff'}" stroke="#fff" stroke-width=".1"/>`}}
+  return courtSVG('outdoor',{marks,id:'pm'+Math.random().toString(36).slice(2,7)})}
+function vPlan(){const P=S.plan,f=P.f;const ts=Object.values(S.teams).filter(x=>Object.values(S.matches).some(m=>m.A===x.id||m.B===x.id)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const comps=[...new Set(Object.values(S.matches).filter(m=>!P.team||m.A===P.team||m.B===P.team).map(m=>m.comp).filter(Boolean))].sort();
+  const sel=(k,opts,lab)=>`<label class="f">${lab}<select data-act="pf" data-k="${k}"><option value="">${t('any')}</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${String(f[k]??'')===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  return`<div class="rep"><aside class="card filters"><h3>${t('plan')}</h3>
+   <label class="f">${t('oppTeam')}<select data-act="pteamSel"><option value="">—</option>${ts.map(x=>`<option value="${x.id}" ${P.team===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+   <div class="grid2"><label class="f">${t('from')}<input type="date" data-act="pf" data-k="from" value="${esc(f.from||'')}"></label><label class="f">${t('to')}<input type="date" data-act="pf" data-k="to" value="${esc(f.to||'')}"></label></div>
+   ${sel('comp',comps.map(c=>[c,c]),t('comp'))}${sel('env',[['outdoor',t('outdoor')],['indoor',t('indoor')]],t('env'))}
+   ${Object.values(S.matches).some(m=>m.src)?sel('src',[['own',t('ownData')],['imp',t('imported')]],t('source')):''}
+   <div class="row"><button class="btn sm" data-act="rrefresh">⟳ ${t('refresh')}</button><button class="btn sm" data-act="planCopy">${t('copySum')}</button></div></aside><section id="planMain"></section></div>`}
+function afterPlan(){if(S.repSets==null){$('#planMain').innerHTML=`<div class="card empty">Loading…</div>`;loadAllSets().then(()=>{if(S.view==='plan')drawPlan()});return}drawPlan()}
+function drawPlan(){const el=$('#planMain');if(!el)return;const P=S.plan;if(!P.team){el.innerHTML=`<div class="card empty">${t('chooseOpp')}</div>`;return}
+  const rows=planRows();if(!rows.length){el.innerHTML=`<div class="card empty">${t('noData')}</div>`;return}const C=planCalc(rows);S.plan.last=C;
+  const K=(v,l)=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`;const pn=id=>`<b>${esc(pname(id))}</b> <span class="muted small">${esc(pcode(id))}</span>`;
+  const selRow=(k,id)=>`data-act="planSel" data-k="${k}" data-id="${id}" style="cursor:pointer;${S.plan.sel[k]===id?'background:var(--soft)':''}"`;
+  let h=`<div class="card" style="display:grid;gap:16px"><div><h2>${esc(tname(P.team))}</h2><span class="muted">${t('basedOn',{g:C.games,r:C.rallies})}</span></div>
+  <div class="kpis">${K(C.games,t('games'))}${K(P100(C.won,C.rallies)+'%',t('record'))}${K(C.pS,t('ptsServe'))}${K(C.pA,t('ptsAtk'))}${K(C.pE,t('ptsErr'))}</div>
+  <section style="background:#14201a;color:#fff;border-radius:14px;padding:16px 18px"><h3 style="margin-bottom:8px">${t('keys')}</h3>${C.keys.length?`<ol style="margin:0;padding-left:20px;display:grid;gap:6px">${C.keys.map(k=>`<li>${esc(k)}</li>`).join('')}</ol>`:`<p style="margin:0;opacity:.85">${t('noKeys')}</p>`}</section>`;
+  const tbl=(head,rowsH)=>`<div style="overflow-x:auto"><table><thead><tr>${head.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rowsH}</tbody></table></div>`;
+  h+=`<section class="pgrid"><div><h3>${t('servers')}</h3><p class="small muted">${t('clickRow')}</p>${tbl([t('player'),'n',t('jump'),t('svcPts'),t('pressure'),t('errors'),t('topZone')],
+    `<tr data-act="planSel" data-k="srv" data-id="" style="cursor:pointer"><td colspan="7" class="small muted">${t('allPlayersMap')}</td></tr>`+C.servers.map(x=>`<tr ${selRow('srv',x.p)}><td>${pn(x.p)}</td><td class="n">${x.n}</td><td class="n">${x.jump}%</td><td class="n">${x.sp}%</td><td class="n">${x.pr}%</td><td class="n">${x.er}%</td><td class="n small">${esc(zName(x.z,false))}</td></tr>`).join(''))}</div>
+   <div class="court">${planMap(C.sv,'dots',S.plan.sel.srv)}</div></section>`;
+  h+=`<section class="pgrid"><div><h3>${t('strikers')}</h3>${tbl([t('player'),'n',t('winners'),t('errors'),t('dirSet'),t('bncSet'),t('cross'),t('line'),t('tightShare')],
+    `<tr data-act="planSel" data-k="atk" data-id="" style="cursor:pointer"><td colspan="9" class="small muted">${t('allPlayersMap')}</td></tr>`+C.strikers.map(x=>`<tr ${selRow('atk',x.p)}><td>${pn(x.p)}</td><td class="n">${x.n}</td><td class="n">${x.w}%</td><td class="n">${x.e}%</td><td class="n">${x.dw==null?'–':x.dw+'%'}</td><td class="n">${x.bw==null?'–':x.bw+'%'}</td><td class="n">${x.cr}%</td><td class="n">${x.li}%</td><td class="n">${x.ts}%</td></tr>`).join(''))}</div>
+   <div class="court">${planMap(C.at,'dots',S.plan.sel.atk)}</div></section>`;
+  h+=`<section class="pgrid"><div><h3>${t('defenders')}</h3>${tbl([t('player'),'n',t('goodPass'),t('easyDef'),t('savedD'),t('spill'),t('defErr')],C.defenders.map(x=>`<tr><td>${pn(x.p)}</td><td class="n">${x.n}</td><td class="n">${x.g}%</td><td class="n">${x.ez}%</td><td class="n">${x.sv}%</td><td class="n">${x.sp}%</td><td class="n">${x.er}%</td></tr>`).join(''))}
+     <h3 style="margin-top:14px">${t('setters')}</h3>${tbl([t('player'),'n',t('directPct'),t('avgDist'),t('lowSets'),t('setErr')],C.setters.map(x=>`<tr><td>${pn(x.p)}</td><td class="n">${x.n}</td><td class="n">${x.d}%</td><td class="n">${x.dist} m</td><td class="n">${x.low}%</td><td class="n">${x.er}%</td></tr>`).join(''))}
+     <h3 style="margin-top:14px">${t('formations')}</h3>${tbl([t('formation'),t('ralliesN'),t('record')],C.forms.map(x=>`<tr><td>${esc(formName(x.f))}</td><td class="n">${x.p}% <span class="muted small">(${x.n})</span></td><td class="n">${x.w}%</td></tr>`).join(''))}</div>
+   <div><h3>${t('defenseZ')}</h3><p class="small muted">${t('weakFirst')}: ${t('point')}, ${t('deferr')}, ${t('saved')}, ${t('spill')}</p><div class="court">${planMap(C.inc,'zones')}</div></div></section>`;
+  h+=`<div class="legend">${OCS.map(o=>`<span><i style="background:${OCC[o]}"></i>${t(o)}</span>`).join('')}</div></div>`;el.innerHTML=h}
+function planText(){const C=S.plan.last;if(!C)return'';const L=[`${t('plan')}: ${tname(S.plan.team)} (${t('basedOn',{g:C.games,r:C.rallies})})`,'',t('keys')+':',...C.keys.map((k,i)=>`${i+1}. ${k}`),'',t('servers')+':',
+  ...C.servers.slice(0,4).map(x=>`- ${pname(x.p)}: ${x.n} · ${t('svcPts')} ${x.sp}% · ${t('errors')} ${x.er}% · ${t('topZone')}: ${zName(x.z,false)}`),'',t('strikers')+':',
+  ...C.strikers.slice(0,4).map(x=>`- ${pname(x.p)}: ${x.n} · ${t('winners')} ${x.w}% · ${t('errors')} ${x.e}% · ${t('cross')} ${x.cr}% / ${t('line')} ${x.li}%`),'',t('defenders')+':',
+  ...C.defenders.slice(0,5).map(x=>`- ${pname(x.p)}: ${x.n} · ${t('goodPass')} ${x.g}% · ${t('spill')} ${x.sp}% · ${t('defErr')} ${x.er}%`)];return L.join('\n')}
+/* ---------- export / import ---------- */
+const norm=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+function buildPackage(mids,from){const matches={},teams={},players={},sets=[];const pids=new Set();const addT=id=>{if(id&&S.teams[id])teams[id]=strip(S.teams[id])};
+  for(const id of mids){const m=S.matches[id];if(!m)continue;matches[id]=strip(m);addT(m.A);addT(m.B);for(const tm of['A','B'])rosterIds(m,tm).forEach(x=>pids.add(x))}
+  for(const sd of S.repSets||[]){if(!matches[sd.matchId])continue;sets.push(strip(sd));for(const r of sd.rallies||[]){for(const a of r.acts||[]){if(a.p)pids.add(a.p);if(a.d)pids.add(a.d)}for(const tm of['A','B'])(r.on?.[tm]||[]).forEach(x=>x&&pids.add(x))}}
+  for(const id of pids)if(S.players[id]){players[id]=strip(S.players[id]);addT(S.players[id].team)}
+  return{format:'fistball-scout',v:1,exportedAt:new Date().toISOString(),from:from||'',teams,players,matches,sets}}
+function exportForm(){const ms=Object.values(S.matches).sort((a,b)=>(b.date||'').localeCompare(a.date||''));const comps=[...new Set(ms.map(m=>m.comp).filter(Boolean))].sort();let from='';try{from=localStorage.getItem('fs_from')||''}catch(e){}
+  const rad=(v,l,c)=>`<label class="row" style="gap:6px"><input type="radio" name="scope" value="${v}" data-act="xscope" ${c?'checked':''}>${l}</label>`;
+  return`<header><h3>${t('exportData')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <form id="xf" style="display:grid;gap:12px"><div class="grp"><span>${t('scope')}</span><div class="row">${rad('all',t('all'),1)}${rad('games',t('byGame'))}${rad('comp',t('byComp'))}${rad('period',t('byPeriod'))}</div></div>
+  <div data-sc="games" hidden class="card" style="max-height:40vh;overflow:auto;display:grid;gap:4px">${ms.map(m=>`<label class="row" style="gap:8px"><input type="checkbox" name="g" value="${m.id}"><b>${esc(m.code||'')}</b> ${esc(m.date||'')} · ${esc(tname(m.A))} – ${esc(tname(m.B))} <span class="muted small">${esc(m.comp||'')}</span></label>`).join('')}</div>
+  <div data-sc="comp" hidden><label class="f">${t('comp')}<select name="comp">${comps.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label></div>
+  <div data-sc="period" hidden class="grid2"><label class="f">${t('from')}<input type="date" name="from"></label><label class="f">${t('to')}<input type="date" name="to"></label></div>
+  <label class="f">${t('yourName')}<input name="from_name" value="${esc(from)}"></label>
+  <div class="row"><button class="btn pri">${t('exportBtn')}</button></div></form>`}
+function startImport(text){let pkg;try{pkg=JSON.parse(text)}catch(e){toast(t('impBadFile'));return}
+  if(!pkg||typeof pkg!=='object'||!pkg.matches||!pkg.players||!pkg.teams){toast(t('impBadFile'));return}
+  if(!Array.isArray(pkg.sets))pkg.sets=Object.values(pkg.sets||{});
+  S.imp={pkg,tm:{},pm:{},ma:{},touchedT:{},touchedP:{},touchedM:{},ok:false};impDefaults();openModal(impForm())}
+function pkgClubs(pid){const P=S.imp.pkg;const c=new Set();const pl=P.players[pid];if(pl?.team)c.add(pl.team);
+  for(const m of Object.values(P.matches))for(const tm of['A','B'])if(rosterIds(m,tm).includes(pid))c.add(m[tm]);return[...c]}
+function impCands(pid){const pl=S.imp.pkg.players[pid];const n=norm(pl?.name);return Object.values(S.players).filter(x=>norm(x.name)===n)}
+function sameClub(cand,pid){const mapped=pkgClubs(pid).map(tid=>S.imp.tm[tid]).filter(x=>x&&x!=='__new');if(!mapped.length)return false;
+  const mine=new Set([cand.team,...teamHist(cand.id).map(h=>h.team)].filter(Boolean));return mapped.some(x=>mine.has(x))}
+function impDefaults(){const I=S.imp,P=I.pkg;
+  for(const id in P.teams){if(I.touchedT[id])continue;const ex=S.teams[id]&&norm(S.teams[id].name)===norm(P.teams[id].name)?S.teams[id]:Object.values(S.teams).find(x=>norm(x.name)===norm(P.teams[id].name));I.tm[id]=ex?ex.id:'__new'}
+  for(const id in P.players){if(I.touchedP[id])continue;const same=S.players[id]&&norm(S.players[id].name)===norm(P.players[id].name)?S.players[id]:null;
+    const sc=same?null:impCands(id).find(c=>sameClub(c,id));I.pm[id]=same?same.id:sc?sc.id:'__new'}
+  for(const id in P.matches){if(I.touchedM[id])continue;I.ma[id]=impConflict(id)?'skip':'import'}}
+function impConflict(id){const m=S.imp.pkg.matches[id];if(S.matches[id])return S.matches[id];const A=S.imp.tm[m.A],B=S.imp.tm[m.B];
+  return Object.values(S.matches).find(x=>x.date===m.date&&((x.A===A&&x.B===B)||(x.A===B&&x.B===A)))||null}
+function impMerges(){const I=S.imp;return Object.keys(I.pkg.players).filter(id=>I.pm[id]&&I.pm[id]!=='__new')}
+function impPlan(){const I=S.imp,P=I.pkg;const pc={},gc={};let np=Number((nextCode('p').match(/\d+/)||[1])[0]),ng=Number((nextCode('g').match(/\d+/)||[1])[0]);
+  for(const[id]of Object.entries(P.players).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'')))if((I.pm[id]||'__new')==='__new')pc[id]='P-'+String(np++).padStart(4,'0');
+  for(const[id]of Object.entries(P.matches).sort((a,b)=>(a[1].date||'').localeCompare(b[1].date||''))){const a=I.ma[id];if(a==='import'||a==='both')gc[id]='G-'+String(ng++).padStart(4,'0')}return{pc,gc}}
+const impReady=()=>!impMerges().length||S.imp.ok;
+function impForm(){const I=S.imp,P=I.pkg;const allT=Object.values(S.teams).sort((a,b)=>(a.name||'').localeCompare(b.name||''));const allP=Object.values(S.players).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const nRallies=mid=>P.sets.filter(x=>x.matchId===mid).reduce((a,x)=>a+(x.rallies||[]).length,0);
+  let h=`<header><h3>${t('importData')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <p class="small muted">${t('impFrom')}: <b>${esc(P.from||t('unknownSrc'))}</b> · ${esc((P.exportedAt||'').slice(0,10))} · ${t('impMatches')}: ${Object.keys(P.matches).length} · ${t('impPlayers')}: ${Object.keys(P.players).length}</p><p class="small">${t('impHint')}</p>`;
+  h+=`<h3>${t('impTeams')}</h3><table><tbody>${Object.entries(P.teams).map(([id,x])=>`<tr><td><b>${esc(x.name)}</b></td><td>→</td><td><select data-act="impT" data-id="${esc(id)}"><option value="__new" ${I.tm[id]==='__new'?'selected':''}>${t('newTeam')}</option>${allT.map(z=>`<option value="${z.id}" ${I.tm[id]===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
+  const plan=impPlan();
+  h+=`<h3>${t('impPlayers')}</h3><div style="overflow-x:auto"><table><thead><tr><th>${t('code')}</th><th>${t('name')}</th><th>${t('team')}</th><th></th><th></th></tr></thead><tbody>${Object.entries(P.players).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'')).map(([id,x])=>{
+    const v=I.pm[id];const cands=impCands(id);const sameId=S.players[id]&&norm(S.players[id].name)===norm(x.name);const sc=cands.filter(c=>sameClub(c,id));
+    const note=v==='__new'?`<span class="muted small">${t('newCode',{c:plan.pc[id]})}</span>`:sameId&&v===id?`<span class="small muted">${t('sameRecord')}</span>`:sc.some(c=>c.id===v)?`<span class="small" style="color:var(--sig)">${t('sugMerge')}</span>`:cands.some(c=>c.id===v)?`<span class="small">${t('sameNameOther')}</span>`:'';
+    const opt=z=>`<option value="${z.id}" ${v===z.id?'selected':''}>${t('mergeInto')} ${esc(z.code||'')} · ${esc(pname(z.id))}${z.team?' · '+esc(tname(z.team)):''}</option>`;
+    return`<tr style="${v!=='__new'?'background:var(--soft)':''}"><td style="white-space:nowrap">${esc(x.code||'')}</td><td><b>${esc(x.name)}</b> ${esc(x.num||'')}</td><td class="small">${esc(pkgClubs(id).map(tid=>P.teams[tid]?.name).filter(Boolean).join(', '))}</td>
+     <td><select data-act="impP" data-id="${esc(id)}" style="max-width:300px"><option value="__new" ${v==='__new'?'selected':''}>${t('newPlayerOpt')}</option>${cands.length?`<optgroup label="${esc(x.name)}">${cands.map(opt).join('')}</optgroup>`:''}<optgroup label="${t('otherPlayers')}">${allP.filter(z=>!cands.includes(z)).map(opt).join('')}</optgroup></select></td><td>${note}</td></tr>`}).join('')}</tbody></table></div>`;
+  h+=`<h3>${t('impMatches')}</h3><div style="overflow-x:auto"><table><tbody>${Object.entries(P.matches).sort((a,b)=>(b[1].date||'').localeCompare(a[1].date||'')).map(([id,m])=>{const cf=impConflict(id);const v=I.ma[id];
+    const opts=cf?[['skip',t('skip')],['replace',t('replace')],['both',t('keepBoth')]]:[['import',t('importIt')],['skip',t('skip')]];
+    return`<tr><td><b>${esc(m.code||'')}</b></td><td>${esc(m.date||'')}</td><td>${esc(P.teams[m.A]?.name||'?')} – ${esc(P.teams[m.B]?.name||'?')}</td><td class="small muted">${esc(m.comp||'')} · ${nRallies(id)} ${t('rallies').toLowerCase()}</td>
+     <td>${cf?`<span class="small" style="color:var(--sig)">${t('conflict')}: ${esc(cf.code||'')}</span>`:plan.gc[id]?`<span class="muted small">${t('newCode',{c:plan.gc[id]})}</span>`:''}</td><td><select data-act="impM" data-id="${esc(id)}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`}).join('')}</tbody></table></div>`;
+  const mg=impMerges().length;
+  h+=`${mg?`<label class="row banner" style="gap:8px;margin:0"><input type="checkbox" data-act="impOk" ${I.ok?'checked':''}>${t('confirmMerges')} (${mg})</label>`:''}
+  <div class="row"><button class="btn pri" data-act="impGo" ${impReady()?'':'disabled'}>${t('doImport')}</button><button class="btn" data-act="closeModal">${t('cancel')}</button></div>`;return h}
+async function doImport(){const I=S.imp;if(!I||!impReady()||!S.canWrite)return;const P=I.pkg;const plan=impPlan();const tmap={},pmap={};let nNew=0,nMerge=0,nM=0;
+  for(const id in P.teams){if(I.tm[id]&&I.tm[id]!=='__new'){tmap[id]=I.tm[id];continue}const nid=S.teams[id]?uid():id;const x={...strip(P.teams[id])};S.teams[nid]={id:nid,...x};write('teams/'+nid,x);tmap[id]=nid}
+  const T=id=>tmap[id]||id;
+  for(const id in P.players){const v=I.pm[id];if(v&&v!=='__new'){pmap[id]=v;if(v!==id)nMerge++;continue}
+    const nid=S.players[id]?uid():id;const x={...strip(P.players[id])};x.code=plan.pc[id]||nextCode('p');x.team=x.team?T(x.team):'';S.players[nid]={id:nid,...x};write('players/'+nid,x);pmap[id]=nid;nNew++}
+  const Pm=id=>id?(pmap[id]||id):id;
+  const mapLu=lu=>{const o={};for(const k in lu||{})o[k]=Array.isArray(lu[k])?lu[k].map(Pm):Pm(lu[k]);return o};
+  for(const id in P.matches){const act=I.ma[id];if(act==='skip')continue;const cf=impConflict(id);const src=P.matches[id];
+    let nid;if(act==='replace'&&cf){nid=cf.id;for(let i=1;i<=15;i++)remove('sets/'+nid+'__'+i)}else nid=S.matches[id]?uid():id;
+    const m={...strip(src)};m.A=T(m.A);m.B=T(m.B);m.lineup={A:mapLu(m.lineup?.A),B:mapLu(m.lineup?.B)};m.roster={A:(m.roster?.A||[]).map(Pm),B:(m.roster?.B||[]).map(Pm)};
+    m.code=act==='replace'&&cf?cf.code:(plan.gc[id]||nextCode('g'));m.src={from:P.from||'',at:new Date().toISOString().slice(0,10),code:src.code||''};
+    S.matches[nid]={id:nid,...m};write('matches/'+nid,strip(m));nM++;
+    for(const sd of P.sets.filter(x=>x.matchId===id)){const d=clone(sd);delete d.id;d.matchId=nid;
+      for(const r of d.rallies||[]){for(const a of r.acts||[]){if(a.p)a.p=Pm(a.p);if(a.d)a.d=Pm(a.d)}if(r.on)for(const tm of['A','B'])if(r.on[tm])r.on[tm]=r.on[tm].map(Pm)}
+      write('sets/'+nid+'__'+d.n,d)}}
+  S.imp=null;S.repSets=null;$('#modal').hidden=true;render();toast(t('impDone',{m:nM,p:nNew,mp:nMerge}))}
+async function offerFile(name,data){try{const csv=name.endsWith('.csv');const url=URL.createObjectURL(new Blob([csv?'\ufeff'+data:data],{type:csv?'text/csv;charset=utf-8':'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);toast('⇩ '+name);return}catch(e){}
+  openModal(`<header><h3>${t('exportTitle')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header><p class="muted small">${t('exportHint')} (${esc(name)})</p><textarea id="expTxt" style="width:100%;height:50vh;font:12px monospace">${esc(data)}</textarea><div class="row"><button class="btn pri" data-act="copyExp">${t('copy')}</button></div>`)}
+
+/* ---------- modals ---------- */
+function openModal(html){$('#dlg').innerHTML=html;$('#modal').hidden=false;setTimeout(()=>$('#dlg').querySelector('input,select,button')?.focus(),30)}
+function closeModal(){$('#modal').hidden=true;$('#dlg').innerHTML='';render()}
+function confirmBox(msg,fn){S._confirm=fn;openModal(`<p style="font-size:16px">${esc(msg)}</p><div class="row"><button class="btn danger" data-act="okConfirm">${t('del')}</button><button class="btn" data-act="closeModal">${t('cancel')}</button></div>`)}
+function playerForm(p={}){const ts=Object.values(S.teams);return`<header><h3>${p.id?t('edit'):t('addPlayer')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <form id="pf" class="grid2"><label class="f">${t('code')}<input name="code" required value="${esc(p.code||nextCode('p'))}"></label><span></span><label class="f">${t('name')}<input name="name" required value="${esc(p.name)}"></label><label class="f">${t('num')}<input name="num" value="${esc(p.num)}" inputmode="numeric"></label>
+  <label class="f">${t('role')}<select name="role">${['striker','center','defender','allround'].map(r=>`<option value="${r}" ${p.role===r?'selected':''}>${t(r)}</option>`).join('')}</select></label>
+  <label class="f">${t('hand')}<select name="hand"><option value="R">${t('right')}</option><option value="L" ${p.hand==='L'?'selected':''}>${t('left')}</option></select></label>
+  <label class="f">${t('team')}<select name="team"><option value="">—</option>${ts.map(x=>`<option value="${x.id}" ${p.team===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <label class="f">${t('notes')}<input name="notes" value="${esc(p.notes)}"></label>
+  ${p.id&&teamHist(p.id).length?`<div style="grid-column:1/-1" class="small"><b>${t('teamHist')}</b><br>${teamHist(p.id).map(x=>`${esc(tname(x.team))}: ${esc(x.first||'')}${x.last!==x.first?' → '+esc(x.last||''):''} · ${t('nGames',{n:x.n})}`).join('<br>')}</div>`:''}
+  <div id="pfWarn" class="banner" style="grid-column:1/-1" hidden></div>
+  <div class="row" style="grid-column:1/-1"><button class="btn pri">${t('save')}</button>${p.id?`<button type="button" class="btn danger" data-act="delPlayer" data-id="${p.id}">${t('del')}</button>`:''}</div><input type="hidden" name="id" value="${esc(p.id)}"><input type="hidden" name="force" value=""></form>`}
+function teamForm(x={}){return`<header><h3>${x.id?t('edit'):t('addTeam')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <form id="tf" class="grid2"><label class="f">${t('name')}<input name="name" required value="${esc(x.name)}"></label><label class="f">${t('country')}<input name="country" value="${esc(x.country)}"></label>
+  <label class="f">${t('cat')}<select name="cat">${['men','women','mixed'].map(c=>`<option value="${c}" ${x.cat===c?'selected':''}>${t(c)}</option>`).join('')}</select></label>
+  <label class="f">${t('kind')}<select name="kind">${['club','national'].map(c=>`<option value="${c}" ${x.kind===c?'selected':''}>${t(c)}</option>`).join('')}</select></label>
+  <div class="row" style="grid-column:1/-1"><button class="btn pri">${t('save')}</button>${x.id?`<button type="button" class="btn danger" data-act="delTeam" data-id="${x.id}">${t('del')}</button>`:''}</div><input type="hidden" name="id" value="${esc(x.id)}"></form>`}
+function playerOpts(sel,teamId){const ps=Object.values(S.players).sort((a,b)=>(a.team===teamId?0:1)-(b.team===teamId?0:1)||(a.name||'').localeCompare(b.name||''));
+  return`<option value="">—</option>${ps.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(pname(p.id))}${p.team&&p.team!==teamId?' · '+esc(tname(p.team)):''}</option>`).join('')}<option value="__new">${t('newPlayer')}</option>`}
+function lineupBlock(tm,teamId,lu={}){const benchSel=lu.bench||[];
+  return`<fieldset class="card" style="display:grid;gap:8px"><legend><b style="color:var(--${tm})">${tm==='A'?t('teamA'):t('teamB')}</b></legend>
+   ${POS.map(p=>`<label class="f">${t(p)}<select name="lu_${tm}_${p}" data-act="luSel">${playerOpts(lu[p],teamId)}</select></label>`).join('')}
+   <label class="f">${t('bench')}<select name="lu_${tm}_bench" multiple size="4">${Object.values(S.players).sort((a,b)=>(a.team===teamId?0:1)-(b.team===teamId?0:1)||(a.name||'').localeCompare(b.name||'')).map(p=>`<option value="${p.id}" ${benchSel.includes(p.id)?'selected':''}>${esc(pname(p.id))}</option>`).join('')}</select></label></fieldset>`}
+function matchForm(m={}){const ts=Object.values(S.teams).sort((a,b)=>(a.name||'').localeCompare(b.name||''));const today=new Date().toISOString().slice(0,10);
+  const tsel=(n,v)=>`<select name="${n}" required data-act="teamSel"><option value="">—</option>${ts.map(x=>`<option value="${x.id}" ${v===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="__new">+ ${t('addTeam')}</option></select>`;
+  return`<header><h3>${m.id?t('edit'):t('newMatch')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <form id="mf" style="display:grid;gap:12px"><div class="grid3"><label class="f">${t('code')}<input name="code" required value="${esc(m.code||nextCode('g'))}"></label></div><div class="grid3"><label class="f">${t('date')}<input type="date" name="date" value="${esc(m.date||today)}" required></label><label class="f">${t('comp')}<input name="comp" value="${esc(m.comp)}" list="compl"><datalist id="compl">${[...new Set(Object.values(S.matches).map(x=>x.comp).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label class="f">${t('round')}<input name="round" value="${esc(m.round)}"></label></div>
+  <div class="grid2"><label class="f">${t('teamA')}${tsel('A',m.A)}</label><label class="f">${t('teamB')}${tsel('B',m.B)}</label></div>
+  <div class="grid3"><label class="f">${t('env')}<select name="env"><option value="outdoor">${t('outdoor')}</option><option value="indoor" ${m.env==='indoor'?'selected':''}>${t('indoor')}</option></select></label>
+   <label class="f">${t('surface')}<select name="surface">${['grass','turf','floor'].map(s=>`<option value="${s}" ${m.surface===s?'selected':''}>${t(s)}</option>`).join('')}</select></label>
+   <label class="f">${t('bestOf')}<select name="bestOf">${[3,5,7].map(n=>`<option ${Number(m.bestOf||5)===n?'selected':''}>${n}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">${t('cond')}<input name="cond" value="${esc(m.cond)}" placeholder="${t('condHint')}"></label><label class="f">${t('video')}<input name="video" type="url" value="${esc(m.video)}" placeholder="https://www.youtube.com/watch?v=…"></label></div>
+  <h3>${t('lineup')}</h3><div class="grid2" id="lus">${lineupBlock('A',m.A,m.lineup?.A)}${lineupBlock('B',m.B,m.lineup?.B)}</div>
+  <label class="f">${t('notes')}<textarea name="notes" rows="2">${esc(m.notes)}</textarea></label>
+  <div class="row"><button class="btn pri">${t('save')}</button><button type="button" class="btn" data-act="closeModal">${t('cancel')}</button></div><input type="hidden" name="id" value="${esc(m.id)}"></form>`}
+function lineupForm(){const m=M();return`<header><h3>${t('lineupBtn')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header>
+  <form id="lf" style="display:grid;gap:12px"><div class="grid2">${lineupBlock('A',m.A,m.lineup?.A)}${lineupBlock('B',m.B,m.lineup?.B)}</div><div class="row"><button class="btn pri">${t('save')}</button></div></form>`}
+function mergeRoster(old,lu){const r={A:[...(old?.A||[])],B:[...(old?.B||[])]};for(const tm of['A','B']){for(const id of[...POS.map(p=>lu[tm][p]),...(lu[tm].bench||[])])if(id&&!r[tm].includes(id))r[tm].push(id)}return r}
+function readLineup(fd){const lu={A:{},B:{}};for(const tm of['A','B']){for(const p of POS){const v=fd.get('lu_'+tm+'_'+p);if(v&&v!=='__new')lu[tm][p]=v}lu[tm].bench=fd.getAll('lu_'+tm+'_bench')}return lu}
+function quickTeam(sel){S._qt=sel;$('#qt')?.remove();
+  sel.closest('label').insertAdjacentHTML('afterend',`<div class="card" id="qt" style="display:grid;gap:8px;border-color:var(--sig);grid-column:1/-1"><b>${t('addTeam')}</b><div class="grid3"><label class="f">${t('name')}<input id="qtN"></label><label class="f">${t('cat')}<select id="qtC">${['men','women','mixed'].map(c=>`<option value="${c}">${t(c)}</option>`).join('')}</select></label><label class="f">${t('kind')}<select id="qtK">${['club','national'].map(c=>`<option value="${c}">${t(c)}</option>`).join('')}</select></label></div><div class="row"><button type="button" class="btn pri sm" data-act="qtSave">${t('save')}</button><button type="button" class="btn sm" data-act="qtCancel">${t('cancel')}</button></div></div>`);$('#qtN').focus()}
+function rebuildLineups(){const f=$('#mf');const blk=$('#lus');if(!f||!blk)return;const lu=readLineup(new FormData(f));blk.innerHTML=lineupBlock('A',f.elements.A.value,lu.A)+lineupBlock('B',f.elements.B.value,lu.B)}
+async function quickPlayer(sel){
+  S._qp=sel;const teamId=sel.name.startsWith('lu_')?($('#mf')?.querySelector(`[name=${sel.name.split('_')[1]}]`)?.value||M()?.[sel.name.split('_')[1]]||''):'';
+  const html=`<div class="card" id="qp" style="display:grid;gap:8px;border-color:var(--sig)"><b>${t('newPlayer')}</b><div class="grid3"><label class="f">${t('name')}<input id="qpN"></label><label class="f">${t('num')}<input id="qpNum"></label><label class="f">${t('hand')}<select id="qpH"><option value="R">${t('right')}</option><option value="L">${t('left')}</option></select></label></div><div class="row"><button type="button" class="btn pri sm" data-act="qpSave" data-team="${esc(teamId)}">${t('save')}</button><button type="button" class="btn sm" data-act="qpCancel">${t('cancel')}</button></div></div>`;
+  $('#qp')?.remove();sel.closest('label').insertAdjacentHTML('afterend',html);$('#qpN').focus()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||(b.tagName==='INPUT'&&b.type!=='checkbox'))return;const a=b.dataset.act;const id=b.dataset.id;
+  switch(a){
+  case'lang':S.lang=b.dataset.v;try{localStorage.setItem('fs_lang',S.lang)}catch(e){}render();break;
+  case'view':S.view=b.dataset.v;try{localStorage.setItem('fs_view',S.view)}catch(e){}if(S.view==='reports')S.repSets=null;render();break;
+  case'newMatch':openModal(matchForm());break;
+  case'editMatch':openModal(matchForm(S.matches[id]));break;
+  case'delMatch':confirmBox(t('confirmDelMatch'),async()=>{for(let i=1;i<=15;i++)remove('sets/'+id+'__'+i);await remove('matches/'+id);if(S.cur===id)S.cur=null;delete S.matches[id];render()});break;
+  case'openMatch':S.cur=id;S.sets={};S.curSet=1;S.view='log';try{localStorage.setItem('fs_view','log')}catch(e){}initSet();render();loadSets(id);break;
+  case'editPlayer':openModal(playerForm(id?S.players[id]:{}));break;
+  case'editTeam':openModal(teamForm(id?S.teams[id]:{}));break;
+  case'delPlayer':confirmBox(t('confirmDel'),async()=>{await remove('players/'+id);delete S.players[id];closeModal()});break;
+  case'delTeam':confirmBox(t('confirmDel'),async()=>{await remove('teams/'+id);delete S.teams[id];closeModal()});break;
+  case'okConfirm':{const f=S._confirm;S._confirm=null;$('#modal').hidden=true;if(f)await f();render();break}
+  case'closeModal':closeModal();break;
+  case'qtCancel':$('#qt')?.remove();break;
+  case'qtSave':{const name=$('#qtN').value.trim();if(!name)return;const x={name,cat:$('#qtC').value,kind:$('#qtK').value,country:''};const tid=uid();S.teams[tid]={id:tid,...x};write('teams/'+tid,x);
+    const f=$('#mf');for(const nm of['A','B']){const s=f.elements[nm];const keep=s===S._qt?tid:s.value;s.innerHTML=`<option value="">—</option>${Object.values(S.teams).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}<option value="__new">+ ${t('addTeam')}</option>`;s.value=keep}
+    $('#qt')?.remove();rebuildLineups();break}
+  case'qpCancel':$('#qp')?.remove();if(S._qp)S._qp.value='';break;
+  case'qpSave':{const name=$('#qpN').value.trim();if(!name)return;const ex=Object.values(S.players).find(x=>(x.name||'').trim().toLowerCase()===name.toLowerCase());let pid;
+    if(ex){pid=ex.id;toast(t('usedExisting',{c:(ex.code||'')+' '+ex.name}))}else{const p={code:nextCode('p'),name,num:$('#qpNum').value.trim(),hand:$('#qpH').value,role:'',team:b.dataset.team||''};pid=uid();S.players[pid]={id:pid,...p};write('players/'+pid,p)}
+    document.querySelectorAll('#dlg select[name^=lu_]').forEach(sel=>{const keep=sel.value;const tm=sel.name.split('_')[1];const tid=$('#mf')?.querySelector(`[name=${tm}]`)?.value||M()?.[tm]||'';
+      if(sel.multiple){const vals=[...sel.selectedOptions].map(o=>o.value);sel.innerHTML=Object.values(S.players).map(p=>`<option value="${p.id}" ${vals.includes(p.id)?'selected':''}>${esc(pname(p.id))}</option>`).join('')}else{sel.innerHTML=playerOpts(keep==='__new'?'':keep,tid)}});
+    if(S._qp)S._qp.value=pid;$('#qp')?.remove();break}
+  // logger
+  case'goSet':S.curSet=Number(b.dataset.n);initSet();renderLog();break;
+  case'setSrv':S.srv=b.dataset.tm;const sd0=SD();if(!sd0.rallies.length){sd0.first=S.srv;saveSet(S.curSet)}renderLog();break;
+  case'swap':{const s=SD();s.swapped=!s.swapped;saveSet(S.curSet);renderLog();break}
+  case'lineup':openModal(lineupForm());break;
+  case'adj':{const s=SD();s.adj=s.adj||[0,0];const i=b.dataset.tm==='A'?0:1;s.adj[i]+=Number(b.dataset.d);saveSet(S.curSet);renderLog();break}
+  case'clock':{const c=S.clock;const v=parseT($('#clk').value);if(c.run){c.base=clockNow();c.run=null}else{c.base=v;c.run=Date.now()}renderLog();break}
+  case'pickP':if(S.c){S.c.p=id;renderLog()}break;
+  case'pickD':if(S.c){S.c.d=id||null;renderLog()}break;
+  case'cst':if(S.c){S.c.st=b.dataset.v;renderLog()}break;
+  case'cte':if(S.c){S.c.te=S.c.te===b.dataset.v?'':b.dataset.v;renderLog()}break;
+  case'flag':if(S.c){S.c[b.dataset.v]=!S.c[b.dataset.v];renderLog()}break;
+  case'oc':pickOutcome(b.dataset.v);break;
+  case'setq':pickSetQ(b.dataset.v);break;
+  case'free':freeBall();break;
+  case'cover':coverTouch();break;
+  case'sec':secondTouch();break;
+  case'covq':pickCover(b.dataset.v);break;
+  case'resetPos':{const m=M();const s=SD();if(m.pos){for(const tm of['A','B'])if(m.pos[tm])delete m.pos[tm][m.form?.[tm]||'d'];write('matches/'+S.cur,strip(m))}renderLog();break}
+  case'undo':undo();break;
+  case'mpoint':manualPoint(b.dataset.tm);break;
+  case'nextSet':nextSet();break;
+  case'delRally':{const i=Number(b.dataset.i);confirmBox(t('confirmDel'),()=>{const s=SD();s.rallies.splice(i,1);saveSet(S.curSet);const last=s.rallies[s.rallies.length-1];S.srv=last?other(last.win):(s.first||'A');newRally();});break}
+  // reports
+  case'rk':S.rep.k=b.dataset.v;render();break;
+  case'rscope':S.rep.scope=b.dataset.v;render();break;
+  case'rmode':S.rep.mode=b.dataset.v;drawReport();break;
+  case'rorig':S.rep.orig=b.checked;drawReport();break;
+  case'rclear':S.rep.f={};render();break;
+  case'rrefresh':S.repSets=null;render();break;
+  case'planSel':S.plan.sel[b.dataset.k]=b.dataset.id||'';drawPlan();break;
+  case'planCopy':{const txt=planText();if(!txt)break;try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){openModal(`<header><h3>${t('copySum')}</h3><button class="btn sm" data-act="closeModal">${t('close')}</button></header><textarea id="expTxt" style="width:100%;height:50vh">${esc(txt)}</textarea>`)}break}
+  case'csv':{if(S.repSets==null)await loadAllSets();const rows=S.rep.pid?repFilter():flatActs();offerFile('fistball-scout-'+new Date().toISOString().slice(0,10)+'.csv',csvRows(rows));break}
+  case'json':{await loadAllSets();offerFile('fistball-scout-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(buildPackage(Object.keys(S.matches),''),null,1));break}
+  case'exportOpen':openModal(exportForm());break;
+  case'importBtn':$('#impFile').value='';$('#impFile').click();break;
+  case'impGo':doImport();break;
+  case'copyExp':try{await navigator.clipboard.writeText($('#expTxt').value);toast(t('copied'))}catch(e){$('#expTxt').select()}break;
+  }});
+$('#modal').addEventListener('click',ev=>{if(ev.target.id==='modal')closeModal()});
+document.addEventListener('change',ev=>{const el=ev.target;const a=el.dataset.act;
+  if(a==='form'){const m=M();m.form=m.form||{A:'',B:''};m.form[el.dataset.tm]=el.value;write('matches/'+S.cur,strip(m))}
+  if(a==='pteamSel'){S.plan.team=el.value;S.plan.sel={srv:'',atk:''};render()}
+  if(a==='pf'){S.plan.f[el.dataset.k]=el.value;drawPlan()}
+  if(a==='rtid'){S.rep.tid=el.value;render()}
+  if(a==='rp'){S.rep.pid=el.value;delete S.rep.f.pteam;render()}
+  if(a==='rf'){S.rep.f[el.dataset.k]=el.value;if(el.dataset.k==='game')render();else drawReport()}
+  if(a==='luSel'&&el.value==='__new')quickPlayer(el);
+  if(a==='impFile'&&el.files&&el.files[0]){const fr=new FileReader();fr.onload=()=>startImport(fr.result);fr.readAsText(el.files[0])}
+  if(a==='impT'){S.imp.tm[el.dataset.id]=el.value;S.imp.touchedT[el.dataset.id]=1;impDefaults();openModal(impForm())}
+  if(a==='impP'){S.imp.pm[el.dataset.id]=el.value;S.imp.touchedP[el.dataset.id]=1;openModal(impForm())}
+  if(a==='impM'){S.imp.ma[el.dataset.id]=el.value;S.imp.touchedM[el.dataset.id]=1;openModal(impForm())}
+  if(a==='impOk'){S.imp.ok=el.checked;const b=$('[data-act=impGo]');if(b)b.disabled=!impReady()}
+  if(a==='xscope'){document.querySelectorAll('#xf [data-sc]').forEach(d=>d.hidden=d.dataset.sc!==el.value)}
+  if(a==='teamSel'&&el.value==='__new'){el.value='';quickTeam(el)}
+  else if(a==='teamSel')rebuildLineups();
+  if(el.id==='clk'){S.clock.base=parseT(el.value);if(S.clock.run)S.clock.run=Date.now()}});
+document.addEventListener('input',ev=>{const el=ev.target;const a=el.dataset.act;if(a!=='mq'&&a!=='pq')return;S[a]=el.value;const pos=el.selectionStart;render();const n=document.querySelector(`[data-act=${a}]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;const fd=new FormData(f);const fid=f.getAttribute('id');
+  if(fid==='pf'){const oid=fd.get('id');const id=oid||uid();const code=fd.get('code').trim().toUpperCase();const name=fd.get('name').trim();
+    if(codeTaken('p',code,oid)){toast(t('codeTaken'));return}
+    const dup=Object.values(S.players).find(x=>x.id!==oid&&(x.name||'').trim().toLowerCase()===name.toLowerCase());
+    if(dup&&!oid&&!fd.get('force')){const w=$('#pfWarn');w.textContent=t('dupPlayer',{n:dup.name,c:dup.code||''});w.hidden=false;f.elements.force.value='1';return}
+    const p={...(oid?strip(S.players[oid]):{}),code,name,num:fd.get('num').trim(),role:fd.get('role'),hand:fd.get('hand'),team:fd.get('team'),notes:fd.get('notes')};S.players[id]={id,...p};write('players/'+id,p);closeModal()}
+  if(fid==='tf'){const id=fd.get('id')||uid();const x={name:fd.get('name').trim(),country:fd.get('country'),cat:fd.get('cat'),kind:fd.get('kind')};S.teams[id]={id,...x};write('teams/'+id,x);closeModal()}
+  if(fid==='mf'){const A=fd.get('A'),B=fd.get('B');if(!A||!B||A==='__new'||B==='__new'){toast(t('needTeams'));return}if(A===B){toast(t('dup'));return}
+    const code=fd.get('code').trim().toUpperCase();if(codeTaken('g',code,fd.get('id'))){toast(t('codeTaken'));return}
+    const id=fd.get('id')||uid();const old=S.matches[id]||{};const m={...old,code,date:fd.get('date'),comp:fd.get('comp').trim(),round:fd.get('round').trim(),A,B,env:fd.get('env'),surface:fd.get('surface'),bestOf:Number(fd.get('bestOf')),cond:fd.get('cond'),video:fd.get('video').trim(),notes:fd.get('notes'),lineup:readLineup(fd),form:old.form||{A:'',B:''},sets:old.sets||[],created:old.created||new Date().toISOString()};
+    m.roster=mergeRoster(old.roster,m.lineup);S.matches[id]={id,...strip(m)};write('matches/'+id,strip(m));
+    for(const tm of['A','B'])for(const p of POS){const pid=m.lineup[tm][p];if(pid&&S.players[pid]&&!S.players[pid].team){S.players[pid].team=m[tm];write('players/'+pid,strip(S.players[pid]))}}
+    closeModal()}
+  if(fid==='xf'){const sc=fd.get('scope');let mids=Object.values(S.matches);
+    if(sc==='games'){const g=new Set(fd.getAll('g'));mids=mids.filter(m=>g.has(m.id))}
+    if(sc==='comp'){const c=fd.get('comp');mids=mids.filter(m=>m.comp===c)}
+    if(sc==='period'){const a=fd.get('from'),b=fd.get('to');mids=mids.filter(m=>(!a||(m.date||'')>=a)&&(!b||(m.date||'')<=b))}
+    if(!mids.length){toast(t('nothingSel'));return}
+    (async()=>{await loadAllSets();const from=fd.get('from_name').trim();try{localStorage.setItem('fs_from',from)}catch(e){}
+      const pkg=buildPackage(mids.map(m=>m.id),from);const tag=sc==='comp'?fd.get('comp'):sc==='games'&&mids.length===1?(mids[0].code||'game'):sc;
+      $('#modal').hidden=true;offerFile(`fistball-scout-${String(tag).replace(/[^\w-]+/g,'_')}-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(pkg,null,1))})();return}
+  if(fid==='lf'){const m=M();m.lineup=readLineup(fd);m.roster=mergeRoster(m.roster,m.lineup);write('matches/'+S.cur,strip(m));$('#modal').hidden=true;renderLog()}});
+document.addEventListener('keydown',ev=>{if(S.view!=='log'||!$('#modal').hidden)return;const tg=ev.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA')return;
+  if(ev.key==='z'||ev.key==='Z'){undo();return}const n=Number(ev.key);if(!n)return;
+  const st=S.step;let sel=null;
+  if(st==='oc')sel=`[data-act=oc]`;else if(st==='setQ')sel=`[data-act=setq]`;else if(st==='coverQ')sel=`[data-act=covq]`;else if(st==='setAt')sel=`[data-act=cover],[data-act=sec],[data-act=free]`;
+  if(sel){const bs=document.querySelectorAll(sel);bs[n-1]?.click();return}
+  if(st==='land'){const map={1:'[data-act=cst][data-v=jump]',2:'[data-act=cst][data-v=stand]',3:'[data-act=cte][data-v=hammer]',4:'[data-act=cte][data-v=flat]',5:'[data-act=cte][data-v=back]',6:'[data-act=cte][data-v=top]',7:'[data-act=cte][data-v=push]',8:'[data-act=flag][data-v=air]',9:'[data-act=flag][data-v=blk]'};if(map[n])document.querySelector(map[n])?.click()}});
+setInterval(()=>{if(S.clock.run&&S.view==='log'){const el=$('#clk');if(el&&document.activeElement!==el)el.value=fmtT(clockNow())}},1000);
+init();
+}
+</script>
+</body>
+</html>

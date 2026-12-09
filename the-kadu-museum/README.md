@@ -11,8 +11,8 @@ Live at https://the-kadu-museum.vercel.app (Vercel project: the-kadu-museum).
 - `vercel.json`: site settings. Keeps search engines away until launch.
 
 ## How to update the site
-1. Change or add files in this folder.
-2. In GitHub Desktop: write a short summary, click **Commit to main**, then **Push origin**.
+1. Change or add files in your copy of this folder.
+2. On github.com, open this folder and use **Add file → Upload files** (or the pencil to edit), then **Commit changes**.
 3. Vercel publishes the new version in about 30 seconds.
 
 Before launch, remove `noindex` from `index.html` and `vercel.json`.

@@ -135,6 +135,12 @@ svg.focus .beam{opacity:1}
 .stats td{border-top:1px dashed #C3CBD2;padding:5px 0}
 .stats td:last-child{text-align:right;font-weight:700;color:var(--black)}
 .go{font-weight:700;color:var(--blue-deep)}
+.links{display:flex;flex-wrap:wrap;gap:10px 24px}
+.soon{font-style:italic;color:#5E6872}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.shots figure{margin:0;background:#0E1318;border:1px solid var(--line);padding:10px}
+.shots img{display:block;width:100%;height:auto;border:1px solid #2A3640;background:#fff}
+.shots figcaption{font-family:'Courier Prime',monospace;font-size:13px;color:var(--mist);margin-top:8px}
 
 /* directory */
 .dir{border-top:1px solid var(--line);padding:30px 0 50px;display:grid;grid-template-columns:200px 1fr;gap:30px}
@@ -251,7 +257,8 @@ const EXHIBITS = [
       "Works offline, in Portuguese or English, and exports data for the team"
     ],
     stats: [["Rallies logged", "All of them"], ["Languages", "2"], ["World titles of the builder", "2 (real)"], ["Internet needed", "None. It plays every game away"]],
-    link: "#", linkText: "Open the app",
+    links: [["Open the app", "downloads/01-fistball-scout/fistball-scout.html"], ["Download the app (.html)", "downloads/01-fistball-scout/fistball-scout.html", "fistball-scout.html"]],
+    shots: [["shots/fistball-scout.jpg", "Starting a new match: teams, conditions, video link and both lineups"]],
     art: "ball", ink: "red"
   },
   {
@@ -269,7 +276,8 @@ const EXHIBITS = [
       "Ends with a Grêmio investment case and an R$45.5M budget split"
     ],
     stats: [["Clubs analyzed", "22"], ["Acts", "5"], ["Budget split", "R$45.5M"], ["Return on kicks", "Measured, not assumed"]],
-    link: "#", linkText: "View the deck",
+    links: [["View the deck", "https://claude.ai/artifact/2j5cGNx5eYo18fMemiQfyZ"]],
+    shots: [["shots/tricolor-cover.png", "The cover: five acts from payoff to the Grêmio case"], ["shots/tricolor-slide3.png", "Act I: why higher academy investment multiplies cash"]],
     art: "stripes", ink: "blue"
   },
   {
@@ -287,7 +295,8 @@ const EXHIBITS = [
       "Asks for your role instructions before judging anyone"
     ],
     stats: [["Books read", "2"], ["Feedback", "Timestamped"], ["Mercy", "Negotiable"], ["BATNA", "Rewatching the tape"]],
-    link: "#", linkText: "Read the skill",
+    links: [["Download the skill (.skill)", "downloads/03-negotiation-analyzer/negotiation-video-analyzer.skill", "negotiation-video-analyzer.skill"]],
+    shots: [["shots/negotiation-skill.jpg", "Inside the skill: its knowledge parts and the first step of the workflow"]],
     art: "handshake", ink: "blue"
   },
   {
@@ -305,7 +314,8 @@ const EXHIBITS = [
       "Delivers an Excel workbook with live formulas"
     ],
     stats: [["Input", "PDF floor plans"], ["Output", "Excel, formulas included"], ["Chill factor", "Calculated, not guessed"], ["Doors left open", "Strongly discouraged"]],
-    link: "#", linkText: "Read the skill",
+    links: [["Download the skill (.skill)", "downloads/04-heat-load-calculator/heat-load-refrigeration.skill", "heat-load-refrigeration.skill"]],
+    shots: [["shots/heat-load-results.jpg", "Results sheet from the skill's test project: load per room, with margin, in kcal/h, kW and TR"]],
     art: "snow", ink: "blue"
   },
   {
@@ -318,7 +328,7 @@ const EXHIBITS = [
     curator: "This exhibit is currently on loan to a parallel universe. The curator promises it is real and will return with a proper label once the transfer window closes.",
     does: ["Your other vibe-code project goes here"],
     stats: [["Status", "On loan"], ["Transfer window", "Open"], ["Label", "Pending"]],
-    link: "#", linkText: "Coming soon",
+    links: [],
     art: "question", ink: "blue", placeholder: true
   }
 ];
@@ -519,8 +529,9 @@ function choose(id){
     <p class="note">${e.curator}</p>
     <h4>What it does</h4><ul>${e.does.map(d=>`<li>${d}</li>`).join('')}</ul>
     <table class="stats">${e.stats.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('')}</table>
-    <a class="go" href="${e.link}">${e.linkText} →</a>
-  </div>`;
+    <div class="links">${e.links.length?e.links.map(([t,h,d])=>`<a class="go" href="${h}"${d?` download="${d}"`:' target="_blank" rel="noopener"'}>${t} →</a>`).join(''):'<span class="soon">Download coming soon</span>'}</div>
+  </div>
+  ${(e.shots||[]).length?`<div class="shots">${e.shots.map(([src,cap])=>`<figure><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${cap}" loading="lazy"></a><figcaption>${cap}</figcaption></figure>`).join('')}</div>`:''}`;
   document.getElementById('backBtn').addEventListener('click',goBack);
   panel.scrollIntoView({behavior:'smooth',block:'start'});
 }

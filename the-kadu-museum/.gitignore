@@ -1,0 +1,7 @@
+# Windows and Office leftovers
+desktop.ini
+Thumbs.db
+~$*
+*.tmp
+# Drafts that should never go online
+_drafts/
