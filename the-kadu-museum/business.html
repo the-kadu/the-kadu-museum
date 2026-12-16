@@ -9,14 +9,14 @@
 <style>
 /* VOICE: calm, exact, a consultant's final page. IDEA: every project is an A3 problem-solving sheet.
    PICTURE: a 3D cold-room model you can turn, and a 3D issue tree. COLOUR: white paper on a grey desk, black ink,
-   Grêmio blue as the one accent, a single warm red for heat. TYPE: IBM Plex Serif titles, Plex Sans body, Plex Mono labels. */
+   BYU navy and royal as the accents, BYU burgundy for heat. TYPE: IBM Plex Serif titles, Plex Sans body, Plex Mono labels. */
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Serif';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Serif';font-weight:400;font-style:italic;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-italic.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2) format('woff2')}
-:root{--desk:#E6E9EC;--paper:#FFFFFF;--ink:#14171A;--body:#3A4047;--muted:#68717A;--line:#D3D9DF;--grid:#EEF1F4;--blue:#0D80BF;--blue-ink:#0A5E8C;--heat:#D9480F}
+:root{--desk:#E8ECF1;--paper:#FFFFFF;--ink:#141414;--body:#3A3F45;--muted:#666666;--line:#D0D7E0;--grid:#EDF1F6;--navy:#002E5D;--royal:#0047BA;--blue:#0047BA;--blue-ink:#002E5D;--heat:#9E2A2B}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html{scroll-padding-top:72px}
 body{background:var(--desk);color:var(--body);font:16px/1.6 'IBM Plex Sans',Arial,sans-serif;overflow-x:clip}
@@ -24,22 +24,22 @@ a{color:var(--blue-ink)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .mono{font-family:'IBM Plex Mono',monospace}
 .serif{font-family:'IBM Plex Serif',Georgia,serif}
-h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--ink);line-height:1.08;text-wrap:balance}
+h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--navy);line-height:1.08;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:20;background:rgba(230,233,236,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);border-bottom:3px solid var(--royal)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
-.who{color:var(--ink);text-decoration:none;font-weight:600}
-.who span{font-weight:400;color:var(--muted)}
+.who{color:#fff;text-decoration:none;font-weight:600}
+.who span{font-weight:400;color:#A9BCD2}
 .top nav{display:flex;gap:22px;align-items:center;font-size:15px}
-.top nav a{color:var(--body);text-decoration:none}
-.top nav a:hover{color:var(--blue-ink);text-decoration:underline}
-.swap{border:1px solid var(--ink);padding:7px 14px;border-radius:2px;color:var(--ink)!important;font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap}
-.swap:hover{background:var(--ink);color:#fff!important;text-decoration:none!important}
+.top nav a{color:#DCE5EF;text-decoration:none}
+.top nav a:hover{color:#fff;text-decoration:underline}
+.swap{border:1px solid #fff;padding:7px 14px;border-radius:2px;color:#fff!important;font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap}
+.swap:hover{background:#fff;color:var(--navy)!important;text-decoration:none!important}
 @media(max-width:760px){.top nav a:not(.swap){display:none}.who span{display:none}}
 </style>
 <header class="top"><div class="wrap">
@@ -49,8 +49,8 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
-.hero h1{font-size:clamp(34px,4.4vw,52px);margin-bottom:18px}
-.hero h1 em{font-style:italic;color:var(--blue-ink)}
+.hero h1{font-size:clamp(34px,4.4vw,52px);margin-bottom:18px;color:var(--navy)}
+.hero h1 em{font-style:italic;color:var(--royal)}
 .hero p{max-width:540px;margin-bottom:14px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 .facts dt{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:13px;padding-top:1px}
@@ -97,14 +97,14 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .stage path{fill:none;stroke:#AEB7C0;stroke-width:1.5;transition:stroke .2s,stroke-width .2s}
 .stage path.lit{stroke:var(--blue);stroke-width:2.5}
-.node{position:relative;z-index:1;background:var(--paper);border:1px solid var(--ink);padding:9px 12px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 #C8D0D8;transition:transform .25s,box-shadow .25s,background .25s,color .25s;cursor:default;transform:translateZ(0)}
-.node.root{grid-column:1;align-self:center;font-family:'IBM Plex Serif',Georgia,serif;font-size:17px;background:var(--ink);color:#fff;box-shadow:0 5px 0 #6B737C}
+.node{position:relative;z-index:1;background:var(--paper);border:1px solid var(--navy);padding:9px 12px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 #C8D0D8;transition:transform .25s,box-shadow .25s,background .25s,color .25s;cursor:default;transform:translateZ(0)}
+.node.root{grid-column:1;align-self:center;font-family:'IBM Plex Serif',Georgia,serif;font-size:17px;background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 5px 0 #7C878E}
 .node.br{grid-column:2;align-self:center;font-weight:600}
 .leaves{grid-column:3;display:flex;flex-direction:column;gap:8px}
 .node .k{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:2px}
-.node.root .k{color:#AEB7C0}
+.node.root .k{color:#A9BCD2}
 .node.lit{transform:translateZ(26px);box-shadow:0 10px 18px -6px rgba(13,128,191,.45),0 4px 0 var(--blue);border-color:var(--blue)}
-.node.root.lit{background:var(--blue-ink)}
+.node.root.lit{background:var(--royal);border-color:var(--royal)}
 @media(max-width:760px){
   .stage,.box .stage{grid-template-columns:minmax(0,1fr)!important;background:none!important;border:0!important;padding:0!important}
   .stage svg{display:none}
@@ -123,9 +123,10 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 <style>
 .sec{padding-block:clamp(28px,4vw,56px)}
 .desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;perspective:1400px;margin-top:22px}
-.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);padding:18px 18px 16px;transform:rotateX(14deg) rotateZ(var(--rz,0deg));transform-origin:50% 100%;box-shadow:0 22px 22px -18px rgba(20,23,26,.5);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 26px;background-position:0 64px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--navy);padding:18px 18px 16px;transform:rotateX(14deg) rotateZ(var(--rz,0deg));transform-origin:50% 100%;box-shadow:0 22px 22px -18px rgba(20,23,26,.5);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 26px;background-position:0 64px}
 .card:hover,.card:focus-visible{transform:rotateX(0) translateY(-8px) rotateZ(0);box-shadow:0 30px 40px -22px rgba(20,23,26,.55);outline:none}
-.card:focus-visible{border-color:var(--blue)}
+.card:focus-visible{border-color:var(--royal)}
+.card:hover{border-top-color:var(--royal)}
 .card .no{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
 .card h3{font-size:22px;margin:10px 0 6px}
 .card .act{font-size:14px;margin-bottom:16px}
@@ -143,12 +144,12 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .vbar .mono{font-size:13px;color:var(--muted)}
 .btns{display:flex;gap:8px}
-.btns button{font:600 14px 'IBM Plex Mono',monospace;background:var(--paper);border:1px solid var(--ink);color:var(--ink);height:44px;padding:0 16px;cursor:pointer}
-.btns button:hover,.btns button:focus-visible{background:var(--ink);color:#fff}
+.btns button{font:600 14px 'IBM Plex Mono',monospace;background:var(--paper);border:1px solid var(--navy);color:var(--navy);height:44px;padding:0 16px;cursor:pointer}
+.btns button:hover,.btns button:focus-visible{background:var(--navy);color:#fff}
 .sheetwrap{position:relative}
-.sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 26px 50px -34px rgba(20,23,26,.6);padding:clamp(18px,2.4vw,32px)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-top:6px solid var(--navy);box-shadow:0 26px 50px -34px rgba(20,23,26,.6);padding:clamp(18px,2.4vw,32px)}
 .sheet.hidden{visibility:hidden}
-.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:3px solid var(--navy);padding-bottom:16px}
 .shead .no{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
 .shead h2{font-size:clamp(26px,3vw,40px);margin:6px 0 8px}
 .shead .sub{font-size:15px}
@@ -160,8 +161,8 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .scr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .scr>div{padding:14px 16px 16px 0}
 .scr>div+div{padding-left:16px;border-left:1px solid var(--line)}
-.lab{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin-bottom:4px;display:flex;gap:8px;align-items:baseline}
-.lab i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ink);color:#fff;font-size:11px}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--navy);letter-spacing:.02em;margin-bottom:4px;display:flex;gap:8px;align-items:baseline}
+.lab i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--royal);color:#fff;font-size:11px}
 .a3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
 .a3 .col{display:flex;flex-direction:column}
 .a3 .col+.col{border-left:1px solid var(--line)}
@@ -200,8 +201,9 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);background:var(--paper)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:36px;font-size:14px}
+body>footer{background:var(--navy);color:#DCE5EF}
+body>footer a{color:#fff}
+body>footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:36px;font-size:14px}
 </style>
 <footer id="contact"><div class="wrap">
   <span>Carlos Eduardo C. Süffert · <a href="#">[email]</a> · <a href="#">[LinkedIn]</a></span>
@@ -439,9 +441,9 @@ try{
   edge(add(new THREE.BoxGeometry(.06,2.4,1.3),M(0xdfe5ea),0,1.2,.65,door)); door.rotation.y=.55;
   // air cooler (evaporator) on the back wall
   const ev=edge(add(new THREE.BoxGeometry(2.6,.7,.7),M(0xe9eef2),0,Hh-.55,-D/2+.5));
-  for(let i=-1;i<=1;i++){const fan=add(new THREE.CylinderGeometry(.24,.24,.04,24),M(0x0d80bf),i*.8,Hh-.55,-D/2+.86);fan.rotation.x=Math.PI/2}
+  for(let i=-1;i<=1;i++){const fan=add(new THREE.CylinderGeometry(.24,.24,.04,24),M(0x0047ba),i*.8,Hh-.55,-D/2+.86);fan.rotation.x=Math.PI/2}
   // pallets of product
-  const prod=[M(0x0d80bf),M(0x0a5e8c),M(0xffffff)];
+  const prod=[M(0x0047ba),M(0x002e5d),M(0xffffff)];
   [[-1.8,-.9],[0,-.9],[1.8,-.9],[-1.8,1.2],[1.8,1.2]].forEach(([x,z],k)=>{
     edge(add(new THREE.BoxGeometry(1.2,.14,1),M(0xb98c5a),x,.11,z));
     for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let h=0;h<1+(k%2);h++) edge(add(new THREE.BoxGeometry(.52,.42,.44),prod[(a+b+h+k)%3],x-.28+a*.56,.4+h*.44,z-.23+b*.47),0x2a3036);
@@ -456,12 +458,12 @@ try{
   const flows=[];
   const flow=(c,from,to,n=3)=>{const a=new THREE.Vector3(...from), b=new THREE.Vector3(...to), dir=b.clone().sub(a);
     for(let i=0;i<n;i++){const g=arrow(c); g.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),dir.clone().normalize()); flows.push({g,a,dir,off:i/n})}};
-  flow(0xd9480f,[W/2+2.4,.45,-1.4],[W/2-.2,.45,-1.4]);     // right wall (cut low, so it shows)
-  flow(0xd9480f,[-1.2,.45,D/2+2.4],[-1.2,.45,D/2-.2]);     // front wall
-  flow(0xd9480f,[-W/2-2,1.1,1.6],[-W/2+.9,1.1,1.6],2);    // door
-  flow(0xd9480f,[.2,2.4,1.7],[.2,3.4,1.7],2);              // people
-  flow(0xd9480f,[1.8,1.5,1.2],[1.8,2.5,1.2],2);            // product
-  flow(0x0d80bf,[0,Hh-.9,-D/2+1],[0,1.2,1.6],3);           // cold air from the cooler
+  flow(0x9e2a2b,[W/2+2.4,.45,-1.4],[W/2-.2,.45,-1.4]);     // right wall (cut low, so it shows)
+  flow(0x9e2a2b,[-1.2,.45,D/2+2.4],[-1.2,.45,D/2-.2]);     // front wall
+  flow(0x9e2a2b,[-W/2-2,1.1,1.6],[-W/2+.9,1.1,1.6],2);    // door
+  flow(0x9e2a2b,[.2,2.4,1.7],[.2,3.4,1.7],2);              // people
+  flow(0x9e2a2b,[1.8,1.5,1.2],[1.8,2.5,1.2],2);            // product
+  flow(0x0047ba,[0,Hh-.9,-D/2+1],[0,1.2,1.6],3);           // cold air from the cooler
   // labels
   const L=[['Walls',[W/2+1.6,1.05,-1.4],'h'],['Door',[-W/2-1.4,1.9,1.6],'h'],['People',[.2,3.7,1.7],'h'],['Product',[1.8,2.85,1.2],'h'],['Air cooler',[0,Hh+.2,-D/2+.5],'c']]
     .map(([t,p,k])=>{const d=document.createElement('div');d.className='lbl '+k;d.textContent=t;box.appendChild(d);return {d,v:new THREE.Vector3(...p)}});
