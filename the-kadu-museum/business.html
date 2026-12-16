@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlos Süffert · Portfolio</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Carlos Süffert's project portfolio, written as A3 problem-solving reports: problem, root cause, countermeasures and results.">
+<style>
+/* VOICE: calm, exact, a consultant's final page. IDEA: every project is an A3 problem-solving sheet.
+   PICTURE: a 3D cold-room model you can turn, and a 3D issue tree. COLOUR: white paper on a grey desk, black ink,
+   Grêmio blue as the one accent, a single warm red for heat. TYPE: IBM Plex Serif titles, Plex Sans body, Plex Mono labels. */
+@font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Serif';font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Serif';font-weight:400;font-style:italic;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2) format('woff2')}
+:root{--desk:#E6E9EC;--paper:#FFFFFF;--ink:#14171A;--body:#3A4047;--muted:#68717A;--line:#D3D9DF;--grid:#EEF1F4;--blue:#0D80BF;--blue-ink:#0A5E8C;--heat:#D9480F}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-padding-top:72px}
+body{background:var(--desk);color:var(--body);font:16px/1.6 'IBM Plex Sans',Arial,sans-serif;overflow-x:clip}
+a{color:var(--blue-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.mono{font-family:'IBM Plex Mono',monospace}
+.serif{font-family:'IBM Plex Serif',Georgia,serif}
+h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--ink);line-height:1.08;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(230,233,236,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.who{color:var(--ink);text-decoration:none;font-weight:600}
+.who span{font-weight:400;color:var(--muted)}
+.top nav{display:flex;gap:22px;align-items:center;font-size:15px}
+.top nav a{color:var(--body);text-decoration:none}
+.top nav a:hover{color:var(--blue-ink);text-decoration:underline}
+.swap{border:1px solid var(--ink);padding:7px 14px;border-radius:2px;color:var(--ink)!important;font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap}
+.swap:hover{background:var(--ink);color:#fff!important;text-decoration:none!important}
+@media(max-width:760px){.top nav a:not(.swap){display:none}.who span{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="who" href="#">Carlos Süffert <span>· Portfolio</span></a>
+  <nav><a href="#method">How I work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><a class="swap" href="/stadium">Fun version →</a></nav>
+</div></header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.hero h1{font-size:clamp(34px,4.4vw,52px);margin-bottom:18px}
+.hero h1 em{font-style:italic;color:var(--blue-ink)}
+.hero p{max-width:540px;margin-bottom:14px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.facts dt{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:13px;padding-top:1px}
+.model{position:relative;background:var(--paper);border:1px solid var(--line);aspect-ratio:4/3;box-shadow:0 18px 40px -24px rgba(20,23,26,.45)}
+.model canvas{position:absolute;inset:0;width:100%!important;height:100%!important;cursor:grab;touch-action:pan-y}
+.model canvas:active{cursor:grabbing}
+.model .tag{position:absolute;left:0;top:0;padding:8px 12px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper);z-index:2}
+.model .hint{position:absolute;right:12px;bottom:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);z-index:2}
+.lbl{position:absolute;z-index:2;transform:translate(-50%,-50%);font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:2px 7px;background:rgba(255,255,255,.9);border:1px solid currentColor;white-space:nowrap;pointer-events:none}
+.lbl.h{color:var(--heat)} .lbl.c{color:var(--blue-ink)}
+.model .fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);font-size:14px}
+.cap{font-size:14px;color:var(--muted);margin-top:10px}
+.cap b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section class="wrap hero">
+  <div>
+    <p class="mono" style="font-size:13px;color:var(--muted);margin-bottom:10px">Engineer · MBA candidate, BYU Marriott</p>
+    <h1>I take problems apart like an engineer and <em>decide like an investor.</em></h1>
+    <p>Each project below is written as an A3 report: the problem, why it happens, what I built, and what it changed. One page each, so you can judge the thinking, not just the result.</p>
+    <dl class="facts">
+      <dt>Before</dt><dd>[Your past roles, one line]</dd>
+      <dt>Now</dt><dd>MBA candidate building tools with AI for finance, sports and engineering</dd>
+      <dt>Also</dt><dd>Two-time fistball world champion</dd>
+    </dl>
+  </div>
+  <figure>
+    <div class="model" id="model">
+      <div class="tag">Model · cold room heat load</div>
+      <div class="hint">Drag to turn</div>
+    </div>
+    <figcaption class="cap"><b>How I start a problem: model the system.</b> Heat enters a cold room through the walls, the door, people and the product; the air cooler has to remove all of it. Sizing that cooler is project A3-04.</figcaption>
+  </figure>
+</section>
+
+<style>
+.band{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(28px,4vw,56px) 0}
+.band h2,.sec h2{font-size:clamp(28px,3vw,40px);margin-bottom:8px}
+.lead{max-width:640px;margin-bottom:26px}
+/* 3D issue tree */
+.tree3d{perspective:1300px;padding:10px 0}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.25fr);column-gap:clamp(28px,5vw,72px);row-gap:14px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:18px;border:1px solid var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.stage path{fill:none;stroke:#AEB7C0;stroke-width:1.5;transition:stroke .2s,stroke-width .2s}
+.stage path.lit{stroke:var(--blue);stroke-width:2.5}
+.node{position:relative;z-index:1;background:var(--paper);border:1px solid var(--ink);padding:9px 12px;font-size:14px;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 #C8D0D8;transition:transform .25s,box-shadow .25s,background .25s,color .25s;cursor:default;transform:translateZ(0)}
+.node.root{grid-column:1;align-self:center;font-family:'IBM Plex Serif',Georgia,serif;font-size:17px;background:var(--ink);color:#fff;box-shadow:0 5px 0 #6B737C}
+.node.br{grid-column:2;align-self:center;font-weight:600}
+.leaves{grid-column:3;display:flex;flex-direction:column;gap:8px}
+.node .k{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:var(--muted);margin-bottom:2px}
+.node.root .k{color:#AEB7C0}
+.node.lit{transform:translateZ(26px);box-shadow:0 10px 18px -6px rgba(13,128,191,.45),0 4px 0 var(--blue);border-color:var(--blue)}
+.node.root.lit{background:var(--blue-ink)}
+@media(max-width:760px){
+  .stage,.box .stage{grid-template-columns:minmax(0,1fr)!important;background:none!important;border:0!important;padding:0!important}
+  .stage svg{display:none}
+  .node.root,.node.br,.leaves{grid-column:1}
+  .node.root,.node.br,.leaves{grid-row:auto!important}
+  .node.br{margin-left:16px;margin-top:6px}
+  .leaves{margin-left:32px;border-left:2px solid var(--line);padding-left:12px}
+}
+</style>
+<section class="band" id="method"><div class="wrap">
+  <h2>How I work</h2>
+  <p class="lead">The same five moves on every problem, from a refrigeration plant to a football academy. Hover a step to light its path; the board tilts with your mouse.</p>
+  <div class="tree3d" data-tree="method"></div>
+</div></section>
+
+<style>
+.sec{padding-block:clamp(28px,4vw,56px)}
+.desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:24px;perspective:1400px;margin-top:22px}
+.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);padding:18px 18px 16px;transform:rotateX(14deg) rotateZ(var(--rz,0deg));transform-origin:50% 100%;box-shadow:0 22px 22px -18px rgba(20,23,26,.5);transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s;background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 26px;background-position:0 64px}
+.card:hover,.card:focus-visible{transform:rotateX(0) translateY(-8px) rotateZ(0);box-shadow:0 30px 40px -22px rgba(20,23,26,.55);outline:none}
+.card:focus-visible{border-color:var(--blue)}
+.card .no{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.card h3{font-size:22px;margin:10px 0 6px}
+.card .act{font-size:14px;margin-bottom:16px}
+.card .big{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:30px;color:var(--blue-ink);line-height:1}
+.card .bl{font-size:12px;color:var(--muted);margin-top:4px}
+</style>
+<section class="wrap sec" id="projects">
+  <h2>Projects</h2>
+  <p class="lead">Four A3 reports. Pick one up to read it; use the arrows to move between them.</p>
+  <div class="desk" id="desk"></div>
+</section>
+
+<style>
+.viewer{padding-bottom:56px}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.vbar .mono{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px}
+.btns button{font:600 14px 'IBM Plex Mono',monospace;background:var(--paper);border:1px solid var(--ink);color:var(--ink);height:44px;padding:0 16px;cursor:pointer}
+.btns button:hover,.btns button:focus-visible{background:var(--ink);color:#fff}
+.sheetwrap{position:relative}
+.sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 26px 50px -34px rgba(20,23,26,.6);padding:clamp(18px,2.4vw,32px)}
+.sheet.hidden{visibility:hidden}
+.shead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.shead .no{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted)}
+.shead h2{font-size:clamp(26px,3vw,40px);margin:6px 0 8px}
+.shead .sub{font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid var(--line);padding:2px 8px;color:var(--muted)}
+.impact{text-align:right;max-width:280px}
+.impact b{display:block;font-family:'IBM Plex Mono',monospace;font-size:clamp(36px,5vw,56px);line-height:1;color:var(--blue-ink);font-weight:600;white-space:nowrap}
+.impact span{font-size:13px;color:var(--muted)}
+.scr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.scr>div{padding:14px 16px 16px 0}
+.scr>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.lab{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink);letter-spacing:.02em;margin-bottom:4px;display:flex;gap:8px;align-items:baseline}
+.lab i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;background:var(--ink);color:#fff;font-size:11px}
+.a3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line)}
+.a3 .col{display:flex;flex-direction:column}
+.a3 .col+.col{border-left:1px solid var(--line)}
+.box{padding:16px;border-bottom:1px solid var(--line);font-size:15px}
+.col .box:last-child{border-bottom:0}
+.box ul{padding-left:18px} .box li{margin:3px 0}
+.box .tree3d{padding:4px 0 0}
+.box .stage{grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.2fr);column-gap:22px;padding:12px;row-gap:10px}
+.box .node{font-size:13px;padding:7px 9px}
+.box .node.root{font-size:15px}
+.shot{margin-top:12px;border:1px solid var(--line)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font-size:12px;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line)}
+.sfoot{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:space-between;padding-top:14px;font-size:14px}
+.sfoot .links{display:flex;flex-wrap:wrap;gap:10px 22px}
+.sfoot a{font-weight:600}
+.sfoot .mono{color:var(--muted);font-size:12px}
+@media(max-width:860px){.shead{grid-template-columns:minmax(0,1fr)}.impact{text-align:left}.scr,.a3{grid-template-columns:minmax(0,1fr)}.scr>div+div,.a3 .col+.col{border-left:0;padding-left:0}.scr>div+div{border-top:1px solid var(--line)}.a3 .col+.col{border-top:1px solid var(--line)}.box{padding:14px 0}}
+/* the fold: the top half of the sheet hinges on the middle line */
+.fold{position:absolute;inset:0;perspective:2200px;pointer-events:none;z-index:5}
+.half{position:absolute;left:0;right:0;overflow:hidden}
+.half .sheet{position:absolute;left:0;right:0;top:0;box-shadow:none}
+.half.top{top:0;height:50%;transform-origin:50% 100%;z-index:2}
+.half.bot{top:50%;height:50%;z-index:1}
+.half .back{position:absolute;inset:0;background:linear-gradient(#E4E8EC,#F3F5F7);border:1px solid var(--line);display:none}
+.half.top.flipped .back{display:block}
+.half.top.flipped .sheet{visibility:hidden}
+.packet{position:absolute;inset:0;transform-origin:50% 0;transition:opacity .25s ease,transform .25s ease}
+</style>
+<section class="wrap viewer" id="sheets">
+  <div class="vbar"><span class="mono" id="pos">A3 report</span>
+    <div class="btns"><button id="prev" aria-label="Previous report">← Prev</button><button id="next" aria-label="Next report">Next →</button></div>
+  </div>
+  <div class="sheetwrap" id="sheetwrap"><article class="sheet" id="sheet" aria-live="polite"></article></div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--paper)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;padding-bottom:36px;font-size:14px}
+</style>
+<footer id="contact"><div class="wrap">
+  <span>Carlos Eduardo C. Süffert · <a href="#">[email]</a> · <a href="#">[LinkedIn]</a></span>
+  <span class="mono" style="font-size:13px">Prefer it louder? <a href="/stadium">Visit the stadium →</a></span>
+</div></footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script>
+{
+const METHOD={t:'Any messy problem',k:'Start',c:[
+  {t:'Define it',k:'1',c:['What decision does it serve?','What does success look like, in numbers?']},
+  {t:'Break it down',k:'2 · MECE',c:['Branches that don\'t overlap','Together they cover everything']},
+  {t:'Find the root cause',k:'3',c:['Ask why until it is fixable','Check it against the data']},
+  {t:'Size and decide',k:'4',c:['Model the options','Choose, and state the trade-off']},
+  {t:'Measure',k:'5',c:['Compare results with the target','Standardize what worked']}]};
+
+const P=[
+{id:'fistball',no:'A3-01',title:'Fistball Scout',
+ act:'Rally-level data turns scouting into a one-page game plan',
+ tags:['Sports analytics','Web app','Built with Claude'],
+ impact:['1 page','the whole opponent, ready before every match'],
+ s:'Fistball teams scout opponents by watching video and taking notes. I played the sport at the top level and won two world titles.',
+ c:'Notes live player by player and are not tied to the video, so before a match nobody sees the whole opponent at once or can check a note against the tape.',
+ r:'An offline web app that logs every rally with its video time, then builds filtered reports and a one-page Game plan for any opponent.',
+ bg:'Scouting sets tactics: where the opponent serves, who attacks after a short set, which defender struggles. Coaches need it fast and on one page.',
+ cur:'Notes were taken per player during or after video review. Combining them meant rereading everything, and nothing linked a note back to its moment in the video.',
+ tree:{t:'Coaches can\'t see the whole opponent before a match',c:[
+   {t:'Data is unstructured',c:['Notes per player, not per rally','No shared format across scouts']},
+   {t:'Data is cut off from the video',c:['No timestamp on each rally','Notes can\'t be checked']},
+   {t:'Tools get in the way',c:['Needs internet at the venue','One language only']}]},
+ cm:['Log each rally with its video timestamp','Filter by player, shot, set and score','Game plan tab: a one-page report per opponent','Offline, in Portuguese or English, with data export and import'],
+ res:['Every rally stored with its video time','One-page opponent report built from logged games','Runs offline in any browser; teams share data by file'],
+ next:['Clip playlists that jump to each rally in the video','Plain-language questions about the data'],nextLab:'Possible next steps',
+ shot:['shots/fistball-scout.jpg','Starting a new match: teams, conditions, video link and lineups'],
+ links:[['Open the app','downloads/01-fistball-scout/fistball-scout.html'],['Download (.html)','downloads/01-fistball-scout/fistball-scout.html','fistball-scout.html']]},
+{id:'tricolor',no:'A3-02',title:'Tricolor Ventures',
+ act:'Treat the youth academy as a venture fund, and it multiplies club wealth',
+ tags:['Sports Management final','Finance','Strategy'],
+ impact:['5.48x','Palmeiras\' 10-year gross cash multiple on academy spend: the benchmark'],
+ s:'Brazilian clubs develop young players and sell the best abroad. For many clubs the academy is still a line in the cost budget.',
+ c:'Treated as a cost, academy spending is cut in bad years and players get sold early and cheap. Few clubs measure their academy the way an investor measures a fund.',
+ r:'Apply venture-capital math (MoM, IRR, power-law returns) to 22 Série A academies, build a blueprint any club can follow, and make the investment case for Grêmio.',
+ bg:'Selling homegrown players is a major source of income for Brazilian clubs, and homegrown starters also cut the wage bill.',
+ cur:'Academy returns vary widely across Série A. Grêmio is benchmarked against leaders such as Palmeiras, whose academy returned 5.48x its cost over ten years.',
+ tree:{t:'Academy value is left on the table',c:[
+   {t:'Measured as a cost',c:['No return metrics like MoM or IRR','Budgets cut in bad years']},
+   {t:'Players sold too early',c:['Weak budgets force cheap sales','Costs in reais, value in euros']},
+   {t:'Returns look unpredictable',c:['A few players create most of the value','No planning by cohort']}]},
+ cm:['Score each academy like a fund: gross and net MoM, IRR','Plan by cohort, expecting a few breakout players','Tier the blueprint by club budget','Grêmio case with an R$45.5M academy budget split'],
+ res:['Returns measured for 22 Série A clubs','A universal club blueprint, in tiers','Investment case and budget for Grêmio','A 19-slide deck with method and sources'],
+ next:['Refresh the data each transfer window','Test the blueprint on a second club'],nextLab:'Possible next steps',
+ shot:['shots/tricolor-slide3.png','Act I: why higher academy investment multiplies cash'],
+ links:[['View the deck','https://claude.ai/artifact/2j5cGNx5eYo18fMemiQfyZ']]},
+{id:'negotiation',no:'A3-03',title:'Negotiation Video Analyzer',
+ act:'Timestamped, framework-based feedback for every negotiator in a recording',
+ tags:['MBA 631','Claude skill','Coaching'],
+ impact:['11','scoring dimensions, each tied to moments in the video'],
+ s:'Class negotiations are recorded so students can learn from them.',
+ c:'Rewatching a session takes as long as the session, and feedback tends to be general, late and about the outcome rather than specific moments.',
+ r:'A Claude skill that takes a YouTube link, reads captions and frames, and gives every participant timestamped feedback using Getting to Yes, Never Split the Difference and the course toolbox.',
+ bg:'Negotiators improve through specific feedback: what was said, when, and what to say instead.',
+ cur:'After a session, students rely on memory and a short debrief. Nobody reviews the whole recording for each person.',
+ tree:{t:'Negotiators don\'t get usable feedback',c:[
+   {t:'Too slow',c:['Rewatching takes as long as the session','Debriefs happen days later']},
+   {t:'Too vague',c:['Not tied to timestamps','Not tied to named frameworks']},
+   {t:'Uneven',c:['About the outcome, not the process','Not everyone gets notes']}]},
+ cm:['Transcript and frames straight from the YouTube link','Score 11 dimensions on a 1–5 rubric','Ask for the user\'s own role sheet before scoring','Group report, private notes, annotated transcript, scorecard and slides'],
+ res:['Used on a 53-minute class negotiation','Every participant got timestamped pros, cons and rewrites','Outcome scored against the role sheet, not only the process'],
+ next:['Add the remaining class decks to the toolbox'],nextLab:'Next steps',
+ shot:['shots/negotiation-skill.jpg','Inside the skill: its knowledge parts and first workflow step'],
+ links:[['Download the skill (.skill)','downloads/03-negotiation-analyzer/negotiation-video-analyzer.skill','negotiation-video-analyzer.skill']]},
+{id:'heatload',no:'A3-04',title:'Heat Load Calculator',
+ act:'From PDF floor plans to a sized refrigeration system, with every formula visible',
+ tags:['Engineering','Claude skill','Excel'],
+ impact:['1,075 kW','total load across 25 rooms in the test project, room by room'],
+ s:'Food plants need cold rooms, freezing tunnels and climatized process rooms. Sizing the equipment starts with the heat load of every room.',
+ c:'Each project means measuring rooms from the drawings and filling a spreadsheet by hand: slow, repetitive and easy to get wrong across dozens of rooms.',
+ r:'A Claude skill that reads the PDF plans, measures each room, applies SPM Engenharia\'s method and delivers an Excel workbook with live formulas, cooler pre-selection and central sizing.',
+ bg:'Heat load drives equipment size and cost. Underestimate it and rooms don\'t hold temperature; overestimate it and the client overpays.',
+ cur:'A standard spreadsheet, filled in by hand from the drawings for every new project.',
+ tree:{t:'Heat-load studies are slow and error-prone',c:[
+   {t:'Manual input',c:['Room areas measured by hand','Neighbouring walls classified by eye']},
+   {t:'Repeated work',c:['Same steps on every project','Assumptions retyped each time']},
+   {t:'Hard to check',c:['Numbers pasted, not formulas','No test against a known project']}]},
+ cm:['Read and calibrate the PDF plans, then measure rooms','Merge room data and flag every assumption','Build the workbook with live formulas','Regression test against a finished project'],
+ res:['25 rooms calculated in the test project','1,074.8 kW (305.7 TR) total, with margin','Coolers pre-selected and central sized automatically'],
+ next:['Add ASHRAE best-practice parameters alongside the project ones'],nextLab:'Next steps',
+ shot:['shots/heat-load-results.jpg','Results sheet from the test project: load per room in kcal/h, kW and TR'],
+ links:[['Download the skill (.skill)','downloads/04-heat-load-calculator/heat-load-refrigeration.skill','heat-load-refrigeration.skill']]}];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 3D issue tree ---------- */
+function treeHTML(t){
+  let h=`<div class="stage"><svg aria-hidden="true"></svg><div class="node root" data-p="r" style="grid-row:1 / span ${t.c.length}">${t.k?`<span class="k">${esc(t.k)}</span>`:''}${esc(t.t)}</div>`;
+  t.c.forEach((b,i)=>{
+    h+=`<div class="node br" data-p="r b${i}" style="grid-row:${i+1}">${b.k?`<span class="k">${esc(b.k)}</span>`:''}${esc(b.t)}</div><div class="leaves" data-b="${i}" style="grid-row:${i+1}">`;
+    b.c.forEach((l,j)=>h+=`<div class="node lf" data-p="r b${i} b${i}l${j}">${esc(l)}</div>`);
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function wireTree(box){
+  const st=box.querySelector('.stage'), svg=st.querySelector('svg'), nodes=[...st.querySelectorAll('.node')];
+  const draw=()=>{
+    if(getComputedStyle(svg).display==='none') return;
+    const R=st.getBoundingClientRect(), k=st.offsetWidth/R.width||1;
+    const pt=(n,right)=>{const r=n.getBoundingClientRect();return [((right?r.right:r.left)-R.left)*k,((r.top+r.bottom)/2-R.top)*k]};
+    const curve=(a,b,id)=>{const m=(a[0]+b[0])/2;return `<path data-l="${id}" d="M${a[0]} ${a[1]}C${m} ${a[1]} ${m} ${b[1]} ${b[0]} ${b[1]}"/>`};
+    const root=st.querySelector('.root'); let s='';
+    st.querySelectorAll('.br').forEach((b,i)=>{ s+=curve(pt(root,1),pt(b,0),`b${i}`);
+      st.querySelectorAll(`.leaves[data-b="${i}"] .lf`).forEach((l,j)=>s+=curve(pt(b,1),pt(l,0),`b${i}l${j}`)); });
+    svg.innerHTML=s;
+  };
+  // hovering a node lights its path back to the problem and everything that hangs below it
+  const light=n=>{
+    const lit=new Set();
+    if(n){ const own=n.dataset.p.split(' ').pop(); n.dataset.p.split(' ').forEach(x=>lit.add(x));
+      nodes.forEach(m=>{const p=m.dataset.p.split(' '); if(p.includes(own)) lit.add(p[p.length-1])}); }
+    nodes.forEach(m=>m.classList.toggle('lit',lit.has(m.dataset.p.split(' ').pop())));
+    svg.querySelectorAll('path').forEach(p=>p.classList.toggle('lit',lit.has(p.dataset.l)));
+  };
+  nodes.forEach(n=>{n.addEventListener('mouseenter',()=>light(n));n.addEventListener('mouseleave',()=>light(null))});
+  if(!reduce && matchMedia('(hover:hover)').matches){
+    box.addEventListener('mousemove',e=>{const r=box.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      st.style.transform=`rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*11).toFixed(2)}deg)`});
+    box.addEventListener('mouseleave',()=>st.style.transform='');
+  }
+  draw(); new ResizeObserver(draw).observe(st); document.fonts&&document.fonts.ready.then(draw);
+}
+function mountTree(el,t){el.innerHTML=treeHTML(t);wireTree(el)}
+mountTree(document.querySelector('[data-tree="method"]'),METHOD);
+
+/* ---------- desk of A3 sheets ---------- */
+const desk=document.getElementById('desk');
+desk.innerHTML=P.map((p,i)=>`<a class="card" href="#${p.id}" style="--rz:${[-1.2,.8,-.6,1.1][i]}deg"><span class="no"><span>${p.no}</span><span>${esc(p.tags[0])}</span></span><h3>${esc(p.title)}</h3><p class="act">${esc(p.act)}</p><div class="big">${esc(p.impact[0])}</div><div class="bl">${esc(p.impact[1])}</div></a>`).join('');
+
+/* ---------- A3 sheet ---------- */
+const sheetHTML=p=>`
+<header class="shead"><div><span class="no">${p.no} · Owner: Carlos Süffert · 2026</span><h2>${esc(p.act)}</h2><div class="sub"><b>${esc(p.title)}</b></div><div class="tags">${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+<div class="impact"><b>${esc(p.impact[0])}</b><span>${esc(p.impact[1])}</span></div></header>
+<div class="scr"><div><div class="lab">Situation</div>${esc(p.s)}</div><div><div class="lab">Complication</div>${esc(p.c)}</div><div><div class="lab">Resolution</div>${esc(p.r)}</div></div>
+<div class="a3"><div class="col">
+  <div class="box"><div class="lab"><i>1</i>Background</div>${esc(p.bg)}</div>
+  <div class="box"><div class="lab"><i>2</i>Current state</div>${esc(p.cur)}</div>
+  <div class="box"><div class="lab"><i>3</i>Root cause</div><div class="tree3d" data-sheet-tree></div></div>
+</div><div class="col">
+  <div class="box"><div class="lab"><i>4</i>Countermeasures</div><ul>${p.cm.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="box"><div class="lab"><i>5</i>Results</div><ul>${p.res.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    <figure class="shot"><img src="${p.shot[0]}" alt="${esc(p.shot[1])}" loading="lazy"><figcaption>${esc(p.shot[1])}</figcaption></figure></div>
+  <div class="box"><div class="lab"><i>6</i>${esc(p.nextLab)}</div><ul>${p.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+</div></div>
+<footer class="sfoot"><div class="links">${p.links.map(([t,h,d])=>`<a href="${h}"${d?` download="${d}"`:' target="_blank" rel="noopener"'}>${esc(t)} →</a>`).join('')}</div><span class="mono">${p.no} · page 1 of 1</span></footer>`;
+
+const sheet=document.getElementById('sheet'), wrapEl=document.getElementById('sheetwrap'), pos=document.getElementById('pos');
+let cur=-1, busy=false;
+function render(i){cur=i;const p=P[i];sheet.innerHTML=sheetHTML(p);mountTree(sheet.querySelector('[data-sheet-tree]'),p.tree);
+  pos.textContent=`${p.no} · ${i+1} of ${P.length}`; if(location.hash!=='#'+p.id) history.replaceState(null,'','#'+p.id);}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function foldLayer(){ // a copy of the current sheet, cut into a top half that hinges and a bottom half that stays
+  const H=sheet.offsetHeight, f=document.createElement('div'); f.className='fold';
+  f.innerHTML='<div class="packet"><div class="half bot"></div><div class="half top"><div class="back"></div></div></div>';
+  const c1=sheet.cloneNode(true), c2=sheet.cloneNode(true);
+  [c1,c2].forEach(c=>{c.removeAttribute('id');c.removeAttribute('aria-live');c.classList.remove('hidden')});
+  c2.style.top=-(H/2)+'px';
+  f.querySelector('.top').prepend(c1); f.querySelector('.bot').appendChild(c2); wrapEl.appendChild(f); return f;
+}
+// turn the top half between two angles; at the edge-on moment swap the printed face for the plain back
+function hinge(top,from,to,ms){
+  return new Promise(res=>{
+    const a=top.animate([{transform:`rotateX(${from}deg)`},{transform:`rotateX(${to}deg)`}],{duration:ms,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
+    setTimeout(()=>top.classList.toggle('flipped'),ms/2); a.onfinish=res;
+  });
+}
+async function go(i,scroll){
+  i=(i+P.length)%P.length; if(busy||i===cur) return;
+  if(reduce||cur<0){render(i); if(scroll) wrapEl.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); return}
+  busy=true; if(scroll){wrapEl.scrollIntoView({behavior:'smooth',block:'start'}); await wait(350)}
+  // a tall report is shrunk to fit the screen first, so the whole fold can be seen
+  const fit=()=>`scale(${Math.min(1,(innerHeight-110)/sheet.offsetHeight).toFixed(3)})`;
+  let f=foldLayer(), pk=f.querySelector('.packet'); sheet.classList.add('hidden');
+  await wait(20); pk.style.transform=fit(); await wait(250);
+  await hinge(f.querySelector('.top'),0,-180,480);            // fold the old report in half
+  pk.style.opacity='0'; await wait(250); f.remove();
+  render(i); f=foldLayer(); pk=f.querySelector('.packet');   // the next one arrives folded
+  const top=f.querySelector('.top');
+  top.classList.add('flipped'); top.style.transform='rotateX(-180deg)'; pk.style.transition='none'; pk.style.opacity='0'; pk.style.transform=fit();
+  await wait(20); pk.style.transition=''; pk.style.opacity='1'; await wait(250);
+  await hinge(top,-180,0,540);                                  // opens
+  pk.style.transform='none'; await wait(250);                   // and is laid flat at full size
+  sheet.classList.remove('hidden'); f.remove(); busy=false;
+}
+document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+document.getElementById('next').addEventListener('click',()=>go(cur+1));
+addEventListener('keydown',e=>{const r=wrapEl.getBoundingClientRect(); if(r.top>innerHeight||r.bottom<0||/input|textarea/i.test(e.target.tagName)) return;
+  if(e.key==='ArrowRight') go(cur+1); if(e.key==='ArrowLeft') go(cur-1)});
+const fromHash=()=>{const i=P.findIndex(p=>'#'+p.id===location.hash); return i};
+desk.addEventListener('click',e=>{const a=e.target.closest('a.card'); if(!a) return; e.preventDefault(); const i=P.findIndex(p=>'#'+p.id===a.getAttribute('href')); go(i,true)});
+addEventListener('hashchange',()=>{const i=fromHash(); if(i>=0) go(i,true)});
+{const i=fromHash(); render(i>=0?i:0); if(i>=0) setTimeout(()=>wrapEl.scrollIntoView({block:'start'}),50)}
+}
+</script>
+
+<script type="module">
+// 3D model: a cold room in cutaway. Heat (red) comes in through walls, door, people and product; the air cooler (blue) takes it out.
+const box=document.getElementById('model');
+const showFallback=msg=>{box.insertAdjacentHTML('beforeend',`<div class="fallback">${msg}</div>`)};
+try{
+  const THREE=await import('three');
+  const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); box.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(32,4/3,.1,100); cam.position.set(11,8.5,12);
+  scene.add(new THREE.HemisphereLight(0xffffff,0xb9c2cc,1.1));
+  const sun=new THREE.DirectionalLight(0xffffff,1.4); sun.position.set(6,12,8); scene.add(sun);
+  const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,...o});
+  const edge=(mesh,c=0x14171a)=>{const e=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color:c}));mesh.add(e);return mesh};
+  const add=(geo,mat,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m};
+  const W=8,D=6,Hh=3.2,t=.25;
+  // floor slab and room floor
+  edge(add(new THREE.BoxGeometry(W+1.2,.3,D+1.2),M(0xd6dce2),0,-.15,0));
+  add(new THREE.BoxGeometry(W,.04,D),M(0xf4f6f8),0,.02,0);
+  // insulated panel walls: back and left full height, front and right cut low (cutaway)
+  const panel=M(0xffffff), cut=M(0xeef2f5);
+  edge(add(new THREE.BoxGeometry(W,Hh,t),panel,0,Hh/2,-D/2));
+  edge(add(new THREE.BoxGeometry(t,Hh,D),panel,-W/2,Hh/2,0));
+  edge(add(new THREE.BoxGeometry(W,.7,t),cut,0,.35,D/2));
+  edge(add(new THREE.BoxGeometry(t,.7,D),cut,W/2,.35,0));
+  for(let i=1;i<6;i++) add(new THREE.BoxGeometry(.02,Hh,.02),M(0xc9d1d9),-W/2+i*W/6,Hh/2,-D/2+t/2+.01);
+  // door in the left wall, slightly open
+  const door=new THREE.Group(); door.position.set(-W/2+t/2+.02,0,1.2); scene.add(door);
+  edge(add(new THREE.BoxGeometry(.06,2.4,1.3),M(0xdfe5ea),0,1.2,.65,door)); door.rotation.y=.55;
+  // air cooler (evaporator) on the back wall
+  const ev=edge(add(new THREE.BoxGeometry(2.6,.7,.7),M(0xe9eef2),0,Hh-.55,-D/2+.5));
+  for(let i=-1;i<=1;i++){const fan=add(new THREE.CylinderGeometry(.24,.24,.04,24),M(0x0d80bf),i*.8,Hh-.55,-D/2+.86);fan.rotation.x=Math.PI/2}
+  // pallets of product
+  const prod=[M(0x0d80bf),M(0x0a5e8c),M(0xffffff)];
+  [[-1.8,-.9],[0,-.9],[1.8,-.9],[-1.8,1.2],[1.8,1.2]].forEach(([x,z],k)=>{
+    edge(add(new THREE.BoxGeometry(1.2,.14,1),M(0xb98c5a),x,.11,z));
+    for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let h=0;h<1+(k%2);h++) edge(add(new THREE.BoxGeometry(.52,.42,.44),prod[(a+b+h+k)%3],x-.28+a*.56,.4+h*.44,z-.23+b*.47),0x2a3036);
+  });
+  // a person
+  const pp=new THREE.Group(); pp.position.set(.2,0,1.7); scene.add(pp);
+  add(new THREE.CylinderGeometry(.2,.22,1.1,16),M(0x14171a),0,.85,0,pp); add(new THREE.SphereGeometry(.18,16,12),M(0xe2c6a6),0,1.6,0,pp);
+  // arrows: heat in (red), cold air out (blue)
+  const arrow=(c)=>{const g=new THREE.Group();const m=M(c,{emissive:c,emissiveIntensity:.35});
+    const s=add(new THREE.CylinderGeometry(.05,.05,.7,10),m,0,0,0,g); s.rotation.z=Math.PI/2; s.position.x=-.25;
+    const h=add(new THREE.ConeGeometry(.14,.32,14),m,0,0,0,g); h.rotation.z=-Math.PI/2; h.position.x=.25; scene.add(g); return g};
+  const flows=[];
+  const flow=(c,from,to,n=3)=>{const a=new THREE.Vector3(...from), b=new THREE.Vector3(...to), dir=b.clone().sub(a);
+    for(let i=0;i<n;i++){const g=arrow(c); g.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),dir.clone().normalize()); flows.push({g,a,dir,off:i/n})}};
+  flow(0xd9480f,[W/2+2.4,.45,-1.4],[W/2-.2,.45,-1.4]);     // right wall (cut low, so it shows)
+  flow(0xd9480f,[-1.2,.45,D/2+2.4],[-1.2,.45,D/2-.2]);     // front wall
+  flow(0xd9480f,[-W/2-2,1.1,1.6],[-W/2+.9,1.1,1.6],2);    // door
+  flow(0xd9480f,[.2,2.4,1.7],[.2,3.4,1.7],2);              // people
+  flow(0xd9480f,[1.8,1.5,1.2],[1.8,2.5,1.2],2);            // product
+  flow(0x0d80bf,[0,Hh-.9,-D/2+1],[0,1.2,1.6],3);           // cold air from the cooler
+  // labels
+  const L=[['Walls',[W/2+1.6,1.05,-1.4],'h'],['Door',[-W/2-1.4,1.9,1.6],'h'],['People',[.2,3.7,1.7],'h'],['Product',[1.8,2.85,1.2],'h'],['Air cooler',[0,Hh+.2,-D/2+.5],'c']]
+    .map(([t,p,k])=>{const d=document.createElement('div');d.className='lbl '+k;d.textContent=t;box.appendChild(d);return {d,v:new THREE.Vector3(...p)}});
+  const ctl=new OrbitControls(cam,renderer.domElement);
+  ctl.target.set(0,1,0); ctl.enableZoom=false; ctl.enablePan=false; ctl.enableDamping=true;
+  renderer.domElement.style.touchAction='pan-y';
+  ctl.minPolarAngle=.5; ctl.maxPolarAngle=1.35; ctl.autoRotate=!reduce; ctl.autoRotateSpeed=.7;
+  const size=()=>{const w=box.clientWidth,h=box.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  new ResizeObserver(size).observe(box); size();
+  let visible=true; new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(box);
+  const v=new THREE.Vector3(); let t0=performance.now();
+  const frame=now=>{requestAnimationFrame(frame); if(!visible) return;
+    const s=(now-t0)/1000; ctl.update();
+    flows.forEach(f=>{const u=reduce?.55:((s*.45+f.off)%1); f.g.position.copy(f.a).addScaledVector(f.dir,u); f.g.scale.setScalar(reduce?1:Math.sin(Math.PI*u)*.6+.5)});
+    renderer.render(scene,cam);
+    const w=box.clientWidth,h=box.clientHeight;
+    L.forEach(l=>{v.copy(l.v).project(cam); l.d.style.left=((v.x+1)/2*w)+'px'; l.d.style.top=((1-v.y)/2*h)+'px'});
+  };
+  requestAnimationFrame(frame);
+  window.__model={renderer,scene,cam,ctl};
+}catch(e){ showFallback('The 3D model needs WebGL, which this browser has turned off. The heat-load project (A3-04) shows the same idea in numbers.'); console.warn(e) }
+</script>
+</body>
+</html>
