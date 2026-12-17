@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Museum of A.I. &amp; Other Contact Sports · Carlos Süffert</title>
-<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Carlos Süffert's AI and Sports Management portfolio, laid out as a night stadium.">
 <style>
 @font-face{font-family:'Big Shoulders Display';font-weight:900;font-style:normal;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2) format('woff2')}
@@ -163,62 +162,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;displ
 @media(max-width:600px){.menu .lg{display:none}.menu{padding:0 11px;margin-right:4px}.bar .wrap{height:auto;min-height:62px;padding-block:8px;gap:10px}}
 </style>
 </head>
-<body class="locked">
-<style>
-/* Ticket gate */
-body.locked{overflow:hidden}
-body.locked .site{visibility:hidden}
-.gate{position:fixed;inset:0;z-index:50;background:var(--night);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;overflow-y:auto;transition:opacity .6s,transform .6s}
-.gate.open{opacity:0;transform:scale(1.04);pointer-events:none}
-.gate-in{width:min(560px,100%)}
-.gate h1{font-size:clamp(40px,7vw,64px);color:var(--white);margin-bottom:10px}
-.gate h1 em{font-style:normal;color:var(--blue)}
-.gate p.lead{margin-bottom:26px;max-width:460px}
-.ticket{display:grid;grid-template-columns:1fr 120px;background:var(--white);color:var(--black);box-shadow:8px 8px 0 var(--blue);transition:transform .7s cubic-bezier(.5,0,.3,1)}
-.ticket .main{padding:22px 24px;border-right:2px dashed #9AA6AF}
-.ticket .stub{padding:22px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;transition:transform .7s cubic-bezier(.5,0,.3,1),opacity .7s}
-.ticket .t-title{font-size:30px}
-.ticket .t-sub{font-family:'Courier Prime',monospace;font-size:13px;margin:4px 0 16px;color:#3A4752}
-.ticket label{display:block;font-family:'Courier Prime',monospace;font-weight:700;font-size:13px;margin-bottom:6px}
-.pw-row{display:flex;gap:8px}
-.ticket input{flex:1;min-width:0;height:46px;font-size:16px;font-family:'Courier Prime',monospace;padding:0 12px;border:2px solid var(--black);background:#F4F6F8;color:var(--black)}
-.ticket input:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-.peek{height:46px;padding:0 12px;border:2px solid var(--black);background:var(--white);font-family:'Courier Prime',monospace;font-weight:700;cursor:pointer}
-.enter{margin-top:12px;width:100%;height:48px;border:0;background:var(--blue);color:var(--white);font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:22px;text-transform:uppercase;cursor:pointer}
-.enter:hover,.enter:focus-visible{background:var(--black)}
-.msg{min-height:24px;margin-top:10px;font-family:'Courier Prime',monospace;font-size:14px;color:#B3261E}
-.stub .admit{font-size:28px;line-height:.9}
-.stub .seat{font-family:'Courier Prime',monospace;font-size:12px}
-.stub .bar-code{width:70px;height:46px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 4px,#000 4px 7px,transparent 7px 9px)}
-.ticket.shake{animation:shake .45s}
-@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-.ticket.torn .stub{transform:translate(40px,30px) rotate(14deg);opacity:0}
-.gate-note{margin-top:22px;font-size:14px;color:#7F8E99}
-@media (max-width:520px){.ticket{grid-template-columns:minmax(0,1fr)}.ticket .main{border-right:0;border-bottom:2px dashed #9AA6AF}.ticket .stub{flex-direction:row;gap:14px}}
-</style>
-<section class="gate" id="gate" aria-label="Ticket gate">
-  <div class="gate-in">
-    <h1 class="disp">Tickets, <em>please.</em></h1>
-    <p class="lead">The Museum of A.I. &amp; Other Contact Sports is a members-only stadium tonight. Show your ticket code at the turnstile.</p>
-    <form class="ticket" id="ticket" autocomplete="off">
-      <div class="main">
-        <div class="t-title disp">Admit one</div>
-        <div class="t-sub">Museum of A.I. &amp; Other Contact Sports · Night game</div>
-        <label for="pw">Ticket code</label>
-        <div class="pw-row"><input id="pw" type="password" autocomplete="current-password" spellcheck="false" required><button type="button" class="peek" id="peek" aria-label="Show ticket code">Show</button></div>
-        <button class="enter" type="submit">Enter the stadium</button>
-        <div class="msg" id="msg" role="alert"></div>
-      </div>
-      <div class="stub" aria-hidden="true"><div class="admit disp">Gate<br>09</div><div class="seat">Row K<br>Seat 1</div><div class="bar-code"></div></div>
-    </form>
-    <p class="gate-note">No ticket? Ask the curator, Carlos Süffert, or <a href="/business">read the business version</a> · <a href="/">← Main menu</a></p>
-  </div>
-</section>
+<body>
 <div class="site">
 <header class="bar"><div class="wrap">
   <a class="mark disp" href="#">Museum of A.I. <span>&amp;</span> Other Contact Sports</a>
   <span class="right"><span class="who mono">Carlos Süffert · AI and Sports Management · BYU Marriott MBA</span>
-  <a class="snd mono menu" href="/" aria-label="Main menu">← <span class="lg">Main&nbsp;</span>menu</a>
+  <a class="snd mono menu" href="/" aria-label="Main menu">←&nbsp;<span class="lg">Main&nbsp;</span>menu</a>
   <button class="snd mono" id="snd" aria-pressed="true" title="Turn the stadium sound on or off">Sound: on</button></span>
 </div></header>
 
@@ -240,7 +189,7 @@ body.locked .site{visibility:hidden}
     <ol id="dirlist"></ol>
   </section>
 </main>
-<div class="wrap"><footer class="mono"><span>Curator: Carlos Süffert · <a href="#">[email]</a> · <a href="#">[LinkedIn]</a></span><span>Every exhibit was built with AI, then argued with. · <a href="/business">Serious version →</a> · <a href="/">Main menu</a></span></footer></div>
+<div class="wrap"><footer class="mono"><span>Curator: Carlos Süffert · <a href="mailto:kadusuff@byu.edu">kadusuff@byu.edu</a> · <a href="https://www.linkedin.com/in/kadusuffert/" target="_blank" rel="noopener">LinkedIn</a></span><span>Every exhibit was built with AI, then argued with. · <a href="/business">Serious version →</a> · <a href="/">Main menu</a></span></footer></div>
 </div>
 
 <script>
@@ -690,39 +639,8 @@ function startSweep(){const order=['mystery','fistball','tricolor','heatload','n
     if(i<order.length){aim(order[i++])} else {clearInterval(t); if(!hovered) aim(null)} },380);
   svg.addEventListener('mouseenter',()=>{clearInterval(t)},{once:true});
 }
-// Ticket gate. Only a SHA-256 hash of the code is stored here.
-const GATE_HASH='a8ed53d22c842479b4bcb51c506ad5ab1a0f489276b75d7d8b6a4d2965754e33', GATE_KEY='stadium-ticket';
-async function hashCode(v){
-  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('museum-ai-gate:'+v));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function openStadium(instant){
-  const gate=document.getElementById('gate');
-  document.body.classList.remove('locked');
-  if(instant){gate.remove()} else {gate.classList.add('open'); setTimeout(()=>gate.remove(),700)}
-  startSweep(); startInvaders();
-}
-let remembered=false; try{ remembered=localStorage.getItem(GATE_KEY)===GATE_HASH }catch(e){}
-if(remembered) openStadium(true);
-else {
-  const form=document.getElementById('ticket'), pw=document.getElementById('pw'), msg=document.getElementById('msg');
-  setTimeout(()=>pw.focus(),50);
-  document.getElementById('peek').addEventListener('click',ev=>{const show=pw.type==='password';pw.type=show?'text':'password';ev.target.textContent=show?'Hide':'Show';ev.target.setAttribute('aria-label',show?'Hide ticket code':'Show ticket code')});
-  form.addEventListener('submit',async ev=>{
-    ev.preventDefault();
-    unlockAudio();                                       // keep the click's permission to play sound
-    let ok=false; try{ ok=(await hashCode(pw.value))===GATE_HASH }catch(e){ msg.textContent='This browser cannot check tickets. Try another browser.'; return }
-    if(ok){
-      try{localStorage.setItem(GATE_KEY,GATE_HASH)}catch(e){}
-      msg.textContent=''; playSelect(); form.classList.add('torn');
-      setTimeout(()=>openStadium(false),650);
-    } else {
-      playBack(); form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
-      const lines=['Ticket rejected. The steward checked it twice.','That code is for a different stadium.','Nice try. The Pomeranians are not convinced.'];
-      msg.textContent=lines[Math.floor(Math.random()*lines.length)]; pw.select();
-    }
-  });
-}
+// the stadium opens straight away
+startSweep(); startInvaders();
 let lastP=window.innerWidth<700; addEventListener('resize',()=>{const now=window.innerWidth<700; if(now!==lastP){lastP=now;draw()}});
 </script>
 </body>
