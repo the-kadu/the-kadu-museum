@@ -277,9 +277,9 @@ const P=[
  shot:['shots/negotiation-skill.jpg','Inside the skill: its knowledge parts and first workflow step'],
  links:[['Download the skill (.skill)','downloads/03-negotiation-analyzer/negotiation-video-analyzer.skill','negotiation-video-analyzer.skill']]},
 {id:'heatload',no:'A3-04',title:'Heat Load Calculator',
- act:'An efficiency tool that cuts the time it takes to calculate heat loads',
+ act:'An efficiency tool that cuts heat-load calculations from hours to minutes',
  tags:['Engineering','Efficiency tool','Claude skill'],
- impact:['1 run','for a full 25-room heat-load study in the test project, workbook included'],
+ impact:['Hours → min','per heat-load study: from multiple hours of manual work to minutes with the skill'],
  s:'Every refrigeration project for a food plant starts with a heat-load study: how much cold each room needs, which sets the size and cost of the equipment.',
  c:'Most of the study is repetitive work. Rooms are measured from the drawings and typed into a spreadsheet one by one, so the engineer\'s time goes into data entry instead of engineering decisions, and each project starts almost from zero.',
  r:'A Claude skill that does the repetitive steps: it reads the PDF plans, measures the rooms, applies SPM Engenharia\'s method and hands back a finished Excel workbook. The engineer reviews and decides.',
@@ -290,8 +290,8 @@ const P=[
    {t:'Work repeated on every project',c:['Same steps from zero each time','Assumptions retyped each time']},
    {t:'Slow to check',c:['Totals verified by hand','Late errors force rework']}]},
  cm:['Read the PDF plans and measure the rooms automatically','Reuse the standard method and default assumptions; flag only what needs a decision','Generate the workbook with live formulas, cooler pre-selection and central sizing','Test against a finished project, so the output can be trusted without redoing it'],
- res:['A full study (25 rooms in the test project) in a single run','The engineer\'s time moves from data entry to review','Same method and format on every project','Tested on a finished real project: 1,074.8 kW (305.7 TR) with margin'],
- next:['Measure the time per project before and after','Add ASHRAE best-practice parameters alongside the project ones'],nextLab:'Next steps',
+ res:['A study that took multiple hours now takes minutes','A full 25-room study in a single run','The engineer\'s time moves from data entry to review','Same method and format on every project','Tested on a finished real project: 1,074.8 kW (305.7 TR) with margin'],
+ next:['Track the exact time saved on each new project','Add ASHRAE best-practice parameters alongside the project ones'],nextLab:'Next steps',
  shot:['shots/heat-load-results.jpg','Results sheet from the test project: load per room in kcal/h, kW and TR'],
  links:[['Download the skill (.skill)','downloads/04-heat-load-calculator/heat-load-refrigeration.skill','heat-load-refrigeration.skill']]}];
 
