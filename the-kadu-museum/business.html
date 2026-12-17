@@ -92,6 +92,12 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .band{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:clamp(28px,4vw,56px) 0}
 .band h2,.sec h2{font-size:clamp(28px,3vw,40px);margin-bottom:8px}
 .lead{max-width:640px;margin-bottom:26px}
+.pain{border:1px solid var(--line);border-left:6px solid var(--royal);background:var(--desk);padding:clamp(18px,2.4vw,28px);margin-bottom:clamp(32px,4vw,52px)}
+.pain .lead{margin-bottom:16px}
+.pains{display:flex;flex-wrap:wrap;gap:10px}
+.pains a{font:600 15px 'IBM Plex Sans',Arial,sans-serif;text-decoration:none;color:var(--navy);background:var(--paper);border:1px solid var(--navy);padding:10px 16px;transition:background .2s,color .2s,transform .2s}
+.pains a:hover,.pains a:focus-visible{background:var(--navy);color:#fff;transform:translateY(-2px)}
+.pains a::after{content:' →'}
 /* 3D issue tree */
 .tree3d{perspective:1300px;padding:10px 0}
 .stage{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.25fr);column-gap:clamp(28px,5vw,72px);row-gap:14px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:18px;border:1px solid var(--line)}
@@ -116,7 +122,18 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 }
 </style>
 <section class="band" id="method"><div class="wrap">
-  <h2>How I work</h2>
+  <div class="pain">
+    <h2>What’s annoying you today?</h2>
+    <p class="lead">Pick the one that sounds familiar. Each takes you to a project where I solved that problem.</p>
+    <div class="pains">
+      <a href="#heatload">Hours lost to repetitive work</a>
+      <a href="#jobtracker">Too many options to sort through</a>
+      <a href="#tricolor">Big decisions without solid numbers</a>
+      <a href="#negotiation">Feedback that comes too late to help</a>
+      <a href="#fistball">Data scattered everywhere</a>
+    </div>
+  </div>
+  <h2>How I work, how I solve your pain</h2>
   <p class="lead">The same five moves on every problem, from a refrigeration plant to a football academy. Hover a step to light its path; the board tilts with your mouse.</p>
   <div class="tree3d" data-tree="method"></div>
 </div></section>
