@@ -271,17 +271,23 @@ const EXHIBITS = [
     art: "snow", ink: "blue"
   },
   {
-    no: "05", id: "mystery",
-    title: "Exhibit 05",
-    position: "On loan",
-    year: "2026", medium: "Vibe code (details pending)",
+    no: "05", id: "jobtracker",
+    title: "Job Tracker",
+    position: "Talent Scout",
+    year: "2026", medium: "n8n in Docker, Gemini, Gmail and Google Sheets",
     wing: "AI Wing",
-    pun: "Out on loan. Back after the transfer window.",
-    curator: "This exhibit is currently on loan to a parallel universe. The curator promises it is real and will return with a proper label once the transfer window closes.",
-    does: ["Your other vibe-code project goes here"],
-    stats: [["Status", "On loan"], ["Transfer window", "Open"], ["Label", "Pending"]],
+    pun: "Scouts the transfer market so the curator can stay on the pitch.",
+    curator: "An automated talent scout that works the other way round: it reads every job alert, rates each club out of 10, and only calls the curator about the 8s and up. It never scrapes, it never forgets a posting, and it checks the market every half hour.",
+    does: [
+      "Reads job-alert emails from LinkedIn, Handshake and MBA Exchange",
+      "Gemini pulls out every role and scores its fit from 1 to 10",
+      "Logs every role to a Google Sheet, with the reason for its score",
+      "Emails a digest of the 8+ roles only"
+    ],
+    stats: [["Sources", "3"], ["Check-ins", "Every 30 minutes"], ["Minimum fit to get through", "8 out of 10"], ["Scraping", "None. Alerts only"]],
     links: [],
-    art: "question", ink: "blue", placeholder: true
+    shots: [["shots/job-tracker-run.jpg", "Run #10 in n8n: 1 email, 4 roles found, 4 logged, 2 high-fit, 1 digest, in 7.3 seconds"], ["shots/job-tracker-sheet.jpg", "The Job Tracker sheet from the test run: every role with its source, salary, fit score and reason"]],
+    art: "ledger", ink: "blue"
   }
 ];
 
@@ -304,10 +310,10 @@ const byId=Object.fromEntries(EXHIBITS.map(e=>[e.id,e]));
 const LAYOUT={
   fistball:[200,70,300,130], tricolor:[500,70,300,130],
   negotiation:[200,440,300,130], heatload:[500,440,300,130],
-  mystery:[70,225,175,190]
+  jobtracker:[70,225,175,190]
 };
 const AWAY=[755,225,175,190]; // decorative away section, not an exhibit
-const SHORT={fistball:'Fistball Scout',tricolor:'Tricolor Ventures',roast:'Roast & Toast',ledgerly:'Unslop Ledgerly',mystery:'On loan',negotiation:'Negotiation',notebook:'Class Notebook',heatload:'Heat Load'};
+const SHORT={fistball:'Fistball Scout',tricolor:'Tricolor Ventures',roast:'Roast & Toast',ledgerly:'Unslop Ledgerly',jobtracker:'Job Tracker',negotiation:'Negotiation',notebook:'Class Notebook',heatload:'Heat Load'};
 const TOWERS=[[110,110],[890,110],[110,530],[890,530]];
 let portrait=false, W=1000, H=640, selected=null, hovered=null;
 
@@ -633,7 +639,7 @@ document.getElementById('dirlist').addEventListener('click',ev=>{const b=ev.targ
 
 draw();
 // opening sweep: the lights scan the stands once, then rest on the pitch
-function startSweep(){const order=['mystery','fistball','tricolor','heatload','negotiation'];let i=0;
+function startSweep(){const order=['jobtracker','fistball','tricolor','heatload','negotiation'];let i=0;
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   const t=setInterval(()=>{ if(hovered&&!order.includes(hovered)){clearInterval(t);return}
     if(i<order.length){aim(order[i++])} else {clearInterval(t); if(!hovered) aim(null)} },380);

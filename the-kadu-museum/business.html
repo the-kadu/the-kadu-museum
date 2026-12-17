@@ -136,7 +136,7 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 </style>
 <section class="wrap sec" id="projects">
   <h2>Projects</h2>
-  <p class="lead">Four A3 reports. Pick one up to read it; use the arrows to move between them.</p>
+  <p class="lead">Five A3 reports. Pick one up to read it; use the arrows to move between them.</p>
   <div class="desk" id="desk"></div>
 </section>
 
@@ -293,7 +293,25 @@ const P=[
  res:['A study that took multiple hours now takes minutes','A full 25-room study in a single run','The engineer\'s time moves from data entry to review','Same method and format on every project','Tested on a finished real project: 1,074.8 kW (305.7 TR) with margin'],
  next:['Develop the duct and pipe sizing skill'],nextLab:'Next steps',
  shot:['shots/heat-load-results.jpg','Results sheet from the test project: load per room in kcal/h, kW and TR'],
- links:[['Download the skill (.skill)','downloads/04-heat-load-calculator/heat-load-refrigeration.skill','heat-load-refrigeration.skill']]}];
+ links:[['Download the skill (.skill)','downloads/04-heat-load-calculator/heat-load-refrigeration.skill','heat-load-refrigeration.skill']]},
+{id:'jobtracker',no:'A3-05',title:'Job Tracker',
+ act:'An AI workflow that reads my job alerts, scores every role and sends me only the best fits',
+ tags:['Automation','n8n + Gemini','MBA job search'],
+ impact:['7.3 s','from one alert email to scored, logged roles and a high-fit digest, in the test run'],
+ s:'An MBA job search brings job alerts from three places: LinkedIn, Handshake and MBA Exchange. Each email lists several roles, and most of them are not a fit.',
+ c:'Reading every alert and judging each role by hand takes time every day, and the good roles get buried among poor matches. Scraping the sites instead would break their terms and put my accounts at risk.',
+ r:'A self-hosted n8n workflow that reads the alert emails, has Gemini pull out each role and score its fit against my resume, logs everything to a Google Sheet and emails me only the roles that score 8 or more.',
+ bg:'I am targeting full-time roles anywhere in the US in strategic finance, FP&A, corporate development and pricing. Good postings fill early, so speed matters.',
+ cur:'Alerts arrive by email from each site, some to my BYU inbox and some to Gmail. Every role has to be opened, read and judged by hand, and there is no single record of what was seen.',
+ tree:{t:'Too much time spent sorting job alerts',c:[
+   {t:'Too many alerts',c:['Three sources, several roles per email','Most roles are poor fits']},
+   {t:'Judged by hand',c:['Every role read in full','No consistent fit criteria']},
+   {t:'No single record',c:['Alerts spread across inboxes','No log of what was seen']}]},
+ cm:['Use the sites\' own alert emails instead of scraping, so it stays within their terms','Gemini extracts every role and scores its fit from 1 to 10 against my resume, with a one-line reason','Log every role to a Google Sheet with source, salary, score and status','Email me a digest of the 8+ roles only; it checks every 30 minutes, running in Docker on my laptop'],
+ res:['Test run on a sample alert: 1 email → 4 roles found → 4 logged → 2 scored 8+ → 1 digest, in 7.3 seconds','Scores matched my own judgment: an MBA corporate development role scored 10, an internship scored 2 because I want full-time','Self-hosted in Docker, with my own Google Cloud connection to Gmail and Sheets'],
+ next:['Turn on alerts at all three sites and forward the BYU-inbox ones to Gmail','Feed the high-fit roles into a private, local AI assistant (Open WebUI + LM Studio) to tailor each application'],nextLab:'Next steps',
+ shot:['shots/job-tracker-run.jpg','Run #10 in n8n: 1 email → 4 roles → 4 logged → 2 high-fit → 1 digest, in 7.3 seconds'],
+ links:[]}];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -341,7 +359,7 @@ mountTree(document.querySelector('[data-tree="method"]'),METHOD);
 
 /* ---------- desk of A3 sheets ---------- */
 const desk=document.getElementById('desk');
-desk.innerHTML=P.map((p,i)=>`<a class="card" href="#${p.id}" style="--rz:${[-1.2,.8,-.6,1.1][i]}deg"><span class="no"><span>${p.no}</span><span>${esc(p.tags[0])}</span></span><h3>${esc(p.title)}</h3><p class="act">${esc(p.act)}</p><div class="big">${esc(p.impact[0])}</div><div class="bl">${esc(p.impact[1])}</div></a>`).join('');
+desk.innerHTML=P.map((p,i)=>`<a class="card" href="#${p.id}" style="--rz:${[-1.2,.8,-.6,1.1,-.9][i%5]}deg"><span class="no"><span>${p.no}</span><span>${esc(p.tags[0])}</span></span><h3>${esc(p.title)}</h3><p class="act">${esc(p.act)}</p><div class="big">${esc(p.impact[0])}</div><div class="bl">${esc(p.impact[1])}</div></a>`).join('');
 
 /* ---------- A3 sheet ---------- */
 const sheetHTML=p=>`
