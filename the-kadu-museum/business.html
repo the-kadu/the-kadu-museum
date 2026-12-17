@@ -157,7 +157,7 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tags span{font-family:'IBM Plex Mono',monospace;font-size:12px;border:1px solid var(--line);padding:2px 8px;color:var(--muted)}
 .impact{text-align:right;max-width:280px}
-.impact b{display:block;font-family:'IBM Plex Mono',monospace;font-size:clamp(36px,5vw,56px);line-height:1;color:var(--blue-ink);font-weight:600;white-space:nowrap}
+.impact b{display:block;font-family:'IBM Plex Mono',monospace;font-size:clamp(36px,5vw,56px);line-height:1.05;color:var(--blue-ink);font-weight:600;overflow-wrap:break-word}
 .impact span{font-size:13px;color:var(--muted)}
 .scr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .scr>div{padding:14px 16px 16px 0}
@@ -279,7 +279,7 @@ const P=[
 {id:'heatload',no:'A3-04',title:'Heat Load Calculator',
  act:'An efficiency tool that cuts heat-load calculations from hours to minutes',
  tags:['Engineering','Efficiency tool','Claude skill'],
- impact:['Hours → min','per heat-load study: from multiple hours of manual work to minutes with the skill'],
+ impact:['Hours → minutes','per heat-load study: from multiple hours of manual work to minutes with the skill'],
  s:'Every refrigeration project for a food plant starts with a heat-load study: how much cold each room needs, which sets the size and cost of the equipment.',
  c:'Most of the study is repetitive work. Rooms are measured from the drawings and typed into a spreadsheet one by one, so the engineer\'s time goes into data entry instead of engineering decisions, and each project starts almost from zero.',
  r:'A Claude skill that does the repetitive steps: it reads the PDF plans, measures the rooms, applies SPM Engenharia\'s method and hands back a finished Excel workbook. The engineer reviews and decides.',
