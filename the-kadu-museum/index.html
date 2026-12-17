@@ -50,6 +50,9 @@ body{font:16px/1.55 'IBM Plex Sans',Arial,sans-serif;background:var(--night);col
   .door{min-height:50vh;flex:1!important}
   .biz .sheet{top:12%;width:46%}
 }
+.whoami{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;font:400 14px 'IBM Plex Mono',monospace;color:#fff;background:#002E5D;padding:10px 16px;text-decoration:none;border:1px solid #fff}
+.whoami:hover{background:#0047BA}
+@media(max-width:760px){.whoami{position:static;transform:none;display:block;text-align:center;margin:0;border:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -68,10 +71,11 @@ body{font:16px/1.55 'IBM Plex Sans',Arial,sans-serif;background:var(--night);col
     <span class="sheet" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     <span class="tag">DOOR 2 · THE PORTFOLIO</span>
     <h2>Mean business</h2>
-    <p>Four projects as one-page A3 reports: the problem, the root cause, what I built and what it changed.</p>
+    <p>Five projects as one-page A3 reports: the problem, the root cause, what I built and what it changed.</p>
     <span class="go">Open the portfolio →</span>
     <span class="note">No code needed.</span>
   </a>
 </main>
+<a class="whoami" href="/about">Who is Carlos? →</a>
 </body>
 </html>
