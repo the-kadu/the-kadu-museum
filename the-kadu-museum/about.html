@@ -107,6 +107,10 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .job .co{font-size:14px;color:var(--muted);margin:2px 0 10px}
 .job ul{padding-left:18px;font-size:15px}
 .job li{margin:3px 0}
+.facts-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;font-size:15px;margin-top:4px}
+.facts-grid dt{font:600 12px 'IBM Plex Mono',monospace;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;padding-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font:400 13px 'IBM Plex Mono',monospace;border:1px solid var(--royal);color:var(--royal);padding:1px 9px}
 .job .tie{display:inline-block;margin-top:10px;font:400 12px 'IBM Plex Mono',monospace;color:var(--navy);border:1px solid var(--line);padding:2px 8px;text-decoration:none}
 .job .tie:hover{border-color:var(--royal);color:var(--royal)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -133,16 +137,19 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
   <h2>Career</h2>
   <p class="lead">Most recent first.</p>
   <div class="line">
+    <article class="job now"><header><h3>BYU Cougar Capital</h3><span class="when">Aug 2026 – Present</span></header>
+      <div class="role">Director of Communications</div><div class="co">Provo, UT · BYU’s student-run venture capital fund</div>
+      <dl class="facts-grid">
+        <dt>Sectors</dt><dd class="chips"><span>AI</span><span>Cybersecurity</span><span>Healthcare</span><span>Drones</span></dd>
+        <dt>Diligence</dt><dd>Due diligence and market sizing on startups in these sectors</dd>
+        <dt>Valuation</dt><dd>Cap tables, waterfall analyses and comparable-company valuations</dd>
+      </dl></article>
     <article class="job now"><header><h3>BYU Marriott School of Business</h3><span class="when">Sep 2025 – May 2027</span></header>
       <div class="role">MBA candidate</div><div class="co">Provo, UT · Merit-Based Scholarship</div>
       <ul><li>Lead Mentor of International Students</li>
       <li>MBA Ambassador</li>
       <li>Built the AI and automation projects on this site, from a negotiation coach to a job-search workflow</li></ul>
       <a class="tie" href="/business#tricolor">Related: A3-02 Tricolor Ventures →</a></article>
-    <article class="job now"><header><h3>BYU Cougar Capital</h3><span class="when">Aug 2026 – Present</span></header>
-      <div class="role">Director of Communications</div><div class="co">Provo, UT · BYU’s student-run venture capital fund</div>
-      <ul><li>Run due diligence and market sizing on startups in AI, healthcare and drones</li>
-      <li>Work on cap tables, waterfall analyses and comparable-company valuations</li></ul></article>
     <article class="job"><header><h3>Kelso Industries</h3><span class="when">May 2026 – Aug 2026</span></header>
       <div class="role">Corporate Strategy MBA Intern</div><div class="co">Placed at portfolio company YES, Draper, UT</div>
       <ul><li>Analyzed the full bid pipeline and proposed a plan with a potential 15x ROI</li>
