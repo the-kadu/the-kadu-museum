@@ -40,11 +40,13 @@ h1,h2,h3{font-family:'IBM Plex Serif',Georgia,serif;font-weight:500;color:var(--
 .top nav a:hover{color:#fff;text-decoration:underline}
 .swap{border:1px solid #fff;padding:7px 14px;border-radius:2px;color:#fff!important;font-family:'IBM Plex Mono',monospace;font-size:13px;white-space:nowrap}
 .swap:hover{background:#fff;color:var(--navy)!important;text-decoration:none!important}
-@media(max-width:760px){.top nav a:not(.swap){display:none}.who span{display:none}}
+.top nav a{white-space:nowrap}
+@media(max-width:480px){.top nav .swap{display:none}}
+@media(max-width:760px){.top nav a:not(.swap):not([href="/"]){display:none}.who span{display:none}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="who" href="#">Carlos Süffert <span>· Portfolio</span></a>
-  <nav><a href="#method">How I work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><a class="swap" href="/stadium">Fun version →</a></nav>
+  <a class="who" href="/" title="Main menu">Carlos Süffert <span>· Portfolio</span></a>
+  <nav><a href="/">← Main menu</a><a href="#method">How I work</a><a href="#projects">Projects</a><a href="#contact">Contact</a><a class="swap" href="/stadium">Fun version →</a></nav>
 </div></header>
 
 <style>

@@ -159,6 +159,8 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-size:14px;displ
   .caption{display:block;text-align:left}.caption b{margin-right:8px}
 }
 @media (prefers-reduced-motion:reduce){.beam,.seat,.ball,.fan,.spot{transition:none}.smoke,.dust,.runner{display:none}}
+.menu{text-decoration:none;display:inline-flex;align-items:center;margin-right:8px}
+@media(max-width:600px){.menu .lg{display:none}.menu{padding:0 11px;margin-right:4px}.bar .wrap{height:auto;min-height:62px;padding-block:8px;gap:10px}}
 </style>
 </head>
 <body class="locked">
@@ -209,13 +211,14 @@ body.locked .site{visibility:hidden}
       </div>
       <div class="stub" aria-hidden="true"><div class="admit disp">Gate<br>09</div><div class="seat">Row K<br>Seat 1</div><div class="bar-code"></div></div>
     </form>
-    <p class="gate-note">No ticket? Ask the curator, Carlos Süffert.</p>
+    <p class="gate-note">No ticket? Ask the curator, Carlos Süffert, or <a href="/business">read the business version</a> · <a href="/">← Main menu</a></p>
   </div>
 </section>
 <div class="site">
 <header class="bar"><div class="wrap">
   <a class="mark disp" href="#">Museum of A.I. <span>&amp;</span> Other Contact Sports</a>
   <span class="right"><span class="who mono">Carlos Süffert · AI and Sports Management · BYU Marriott MBA</span>
+  <a class="snd mono menu" href="/" aria-label="Main menu">← <span class="lg">Main&nbsp;</span>menu</a>
   <button class="snd mono" id="snd" aria-pressed="true" title="Turn the stadium sound on or off">Sound: on</button></span>
 </div></header>
 
@@ -237,7 +240,7 @@ body.locked .site{visibility:hidden}
     <ol id="dirlist"></ol>
   </section>
 </main>
-<div class="wrap"><footer class="mono"><span>Curator: Carlos Süffert · <a href="#">[email]</a> · <a href="#">[LinkedIn]</a></span><span>Every exhibit was built with AI, then argued with. · <a href="/business">Serious version →</a> · <a href="/">Back to the doors</a></span></footer></div>
+<div class="wrap"><footer class="mono"><span>Curator: Carlos Süffert · <a href="#">[email]</a> · <a href="#">[LinkedIn]</a></span><span>Every exhibit was built with AI, then argued with. · <a href="/business">Serious version →</a> · <a href="/">Main menu</a></span></footer></div>
 </div>
 
 <script>
